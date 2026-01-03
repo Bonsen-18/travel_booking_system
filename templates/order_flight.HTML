@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}预定航班 - Traveler{% endblock %}
+
+{% block content %}
+<div class="order-container">
+    <h2>预定航班</h2>
+    
+    <!-- 航班详情 -->
+    <div class="flight-details">
+        <div class="flight-info">
+            <h3>{{ flight.flight_number }}</h3>
+            <div class="flight-meta">
+                <span class="airline">{{ flight.airline }}</span>
+                <span class="rating">⭐ {{ flight.rating|default('暂无评分') }}</span>
+            </div>
+        </div>
+
+        <div class="flight-route">
+            <div class="departure">
+                <div class="city">{{ flight.departure_city }}</div>
+                <div class="time">{{ flight.departure_time.strftime('%H:%M') }}</div>
+            </div>
+            <div class="flight-duration">
+                <div class="duration-line">✈️</div>
+            </div>
+            <div class="arrival">
+                <div class="city">{{ flight.arrival_city }}</div>
+                <div class="time">{{ flight.arrival_time.strftime('%H:%M') }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 预订表单 -->
+    <form class="booking-form" id="flightBookingForm" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <input type="hidden" id="price_per_ticket" value="{{ flight.price }}">
+        {{ form.total_amount }}
+        
+        <div class="form-group">
+            <label>{{ form.flight_datetime.label }}</label>
+            {{ form.flight_datetime(class="form-control", type="date") }}
+        </div>
+
+        <div class="form-group">
+            <label>{{ form.passenger_count.label }}</label>
+            {{ form.passenger_count(class="form-control", value="1", min="1", max="10") }}
+        </div>
+
+        <div class="price-summary">
+            <h4>价格明细</h4>
+            <div class="price-details">
+                <div class="price-row">
+                    <span>机票费用</span>
+                    <span id="ticket_price">￥{{ flight.price }}</span>
+                </div>
+                <div class="price-row">
+                    <span>税费</span>
+                    <span id="tax_fee">￥0.00</span>
+                </div>
+                <div class="price-row total">
+                    <span>总价</span>
+                    <span id="total_price">￥{{ flight.price }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">确认预订</button>
+            <button type="button" class="button button-outline" onclick="history.back()">返回</button>
+        </div>
+    </form>
+
+    <!-- 预订须知 -->
+    <div class="booking-notes">
+        <h4>预订须知</h4>
+        <ul>
+            <li>请确保护照/身份证有效期充足</li>
+            <li>航班时间可能会有调整，请留意通知</li>
+            <li>订单确认后将发送电子机票到邮箱</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateFlightTotalPrice() {
+    const pricePerTicket = parseFloat(document.getElementById('price_per_ticket').value);
+    const passengerCount = parseInt(document.getElementById('passenger_count').value);
+    
+    if (!isNaN(pricePerTicket) && !isNaN(passengerCount)) {
+        const ticketPrice = pricePerTicket * passengerCount;
+        const taxFee = ticketPrice * 0.05;  // 5% 税费
+        const totalPrice = ticketPrice + taxFee;
+        
+        document.getElementById('ticket_price').textContent = `￥${ticketPrice.toFixed(2)}`;
+        document.getElementById('tax_fee').textContent = `￥${taxFee.toFixed(2)}`;
+        document.getElementById('total_price').textContent = `￥${totalPrice.toFixed(2)}`;
+        document.getElementById('total_amount').value = totalPrice.toFixed(2);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('flight_datetime').min = today;
+    
+    document.getElementById('passenger_count').addEventListener('change', updateFlightTotalPrice);
+    updateFlightTotalPrice();
+});
+
+document.getElementById('flightBookingForm').addEventListener('submit', function(e) {
+    const formData = new FormData(this);
+    if (!formData.get('flight_datetime') || !formData.get('passenger_count')) {
+        e.preventDefault();
+        alert('请填写所有必要信息');
+        return;
+    }
+});
+</script>
+{% endblock %}

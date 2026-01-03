@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}地图 - Traveler{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='styles/pages/map.css') }}">
+<script type="text/javascript">
+    window.MAP_DATA = JSON.parse('{{ locations | tojson | safe }}');
+    window.MAP_CONFIG = JSON.parse('{{ map_config | tojson | safe }}');
+    console.log('地图数据:', window.MAP_DATA);
+    console.log('地图配置:', window.MAP_CONFIG);
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="map-page">
+    <!-- 搜索结果模板 -->
+    <template id="searchResultTemplate">
+        <div class="search-result-card">
+            <div class="result-info">
+                <h3 class="result-title"></h3>
+                <p class="result-address"></p>
+                <p class="result-distance"></p>
+            </div>
+            <button class="nav-btn">导航到这里</button>
+        </div>
+    </template>
+
+    <!-- 产品卡片模板 -->
+    <template id="productCardTemplate">
+        <div class="product-card">
+            <div class="product-image-container">
+                <img src="" alt="" class="product-image">
+            </div>
+            <div class="product-info">
+                <h3 class="product-name"></h3>
+                <span class="product-type"></span>
+                <p class="product-price"></p>
+                <p class="product-desc"></p>
+            </div>
+        </div>
+    </template>
+
+    <!-- 信息窗口模板 -->
+    <template id="infoWindowTemplate">
+        <div class="map-info-window">
+            <h3 class="info-title"></h3>
+            <p class="info-address"></p>
+        </div>
+    </template>
+
+    <div class="map-container">
+        <aside class="map-sidebar">
+            <div class="search-box">
+                <div class="map-search-input-wrapper">
+                    <input type="text" 
+                           id="searchInput" 
+                           class="search-input" 
+                           placeholder="搜索地点..."
+                           autocomplete="off">
+                    <button type="button" class="search-button">
+                        <span class="search-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </div>
+            <div class="products-container">
+                <div class="section-header" onclick="toggleSection('productsSection')">
+                    <h3 class="products-title">我的产品</h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div id="productsSection" class="section-content">
+                    <div class="my-products-buttons">
+                        <button class="product-btn active" data-type="all">全部产品</button>
+                        <button class="product-btn" data-type="hotel">酒店</button>
+                        <button class="product-btn" data-type="attraction">景点</button>
+                    </div>
+                    <div id="productList" class="product-list"></div>
+                </div>
+            </div>
+            <div id="searchResults" class="search-results-container">
+                <div class="section-header" onclick="toggleSection('searchResultsList')">
+                    <h3 class="search-results-title">搜索结果</h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div id="searchResultsList" class="search-results-list section-content">
+                    <!-- 搜索结果将在这里动态添加 -->
+                </div>
+            </div>
+        </aside>
+        
+        <div class="map-main">
+            <div id="map"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- 使用HTTPS加载百度地图API -->
+<script type="text/javascript">
+    function loadBaiduMapScript() {
+        var script = document.createElement("script");
+        script.type = "text/javascript";
+        script.src = "https://api.map.baidu.com/api?type=webgl&v=1.0&ak=O4RNH1by59E5siJV8yxMei3CZ2rqBPlm&callback=initMap";
+        script.onerror = function() {
+            console.error('百度地图API加载失败，正在重试...');
+            // 如果加载失败，5秒后重试
+            setTimeout(loadBaiduMapScript, 5000);
+        };
+        document.body.appendChild(script);
+    }
+</script>
+
+<!-- 加载本地JS -->
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+
+<!-- 初始化加载 -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 确保页面完全加载后再加载地图API
+        setTimeout(loadBaiduMapScript, 100);
+    });
+</script>
+{% endblock %} 

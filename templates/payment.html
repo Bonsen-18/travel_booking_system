@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}支付订单 - Traveler{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="payment-header">
+        <h2>订单支付</h2>
+        <div class="order-countdown">
+            <span class="icon">⏳</span>
+            支付剩余时间：<span class="countdown-timer" id="countdown">15:00</span>
+        </div>
+    </div>
+
+    <div class="payment-grid">
+        <!-- 左侧订单信息 -->
+        <div class="left-column">
+            <div class="order-card">
+                <div class="order-header">
+                    <h3>订单信息</h3>
+                    <span class="order-number">订单号：{{ order.booking_id }}</span>
+                </div>
+                
+                <div class="product-summary">
+                    <div class="product-meta">
+                        <div class="meta-item">
+                            <span>商品名称：</span>
+                            <span>{{ order.product_name }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>下单时间：</span>
+                            <span>{{ order.create_time }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="price-breakdown">
+                    <div class="price-item">
+                        <span>商品金额</span>
+                        <span>￥{{ order.total_amount }}</span>
+                    </div>
+                    <div class="price-item discount" id="couponDiscount">
+                        <span>优惠券</span>
+                        <span>-￥0.00</span>
+                    </div>
+                    <div class="price-item discount" id="pointsDiscount">
+                        <span>积分抵扣</span>
+                        <span>-￥0.00</span>
+                    </div>
+                    <div class="price-total">
+                        <span>应付金额</span>
+                        <span id="finalAmount">￥{{ order.total_amount }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧支付方式 -->
+        <div class="right-column">
+            <div class="payment-card">
+                <h3>选择支付方式</h3>
+                <div class="payment-options">
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="alipay" checked>
+                        <img class="payment-icon" src="{{ url_for('static', filename='images/alipay.png') }}" alt="支付宝">
+                        <span>支付宝</span>
+                    </label>
+                    
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="wechat">
+                        <img class="payment-icon" src="{{ url_for('static', filename='images/wechat.png') }}" alt="微信支付">
+                        <span>微信支付</span>
+                    </label>
+                    
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="unionpay">
+                        <img class="payment-icon" src="{{ url_for('static', filename='images/unionpay.png') }}" alt="银联支付">
+                        <span>银联支付</span>
+                    </label>
+                </div>
+
+                <!-- 优惠券和积分 -->
+                <div class="discount-section">
+                    <h3>使用优惠</h3>
+                    <div class="coupon-list">
+                        {% for coupon in available_coupons %}
+                        <label class="payment-option">
+                            <input type="radio" name="coupon" value="{{ coupon.id }}">
+                            <div class="coupon-content">
+                                <span class="coupon-amount">￥{{ coupon.amount }}</span>
+                                <div class="coupon-info">
+                                    <span class="coupon-name">{{ coupon.name }}</span>
+                                    <span class="coupon-validity">有效期至：{{ coupon.expire_date }}</span>
+                                </div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <div class="points-usage">
+                        <div class="points-info">
+                            <span>可用积分：{{ user.points }}</span>
+                            <span>可抵扣：￥{{ points_discount }}</span>
+                        </div>
+                        <label class="payment-option">
+                            <input type="checkbox" id="usePoints">
+                            <span>使用积分抵扣</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="payment-submit">
+                    <div class="submit-amount">
+                        <span>实付金额：</span>
+                        <span class="amount" id="submitAmount">￥{{ order.total_amount }}</span>
+                    </div>
+                    <button id="payButton" class="button-primary button-large">立即支付</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 支付提示 -->
+    <div class="payment-tips">
+        <div class="tip-item">
+            <span class="tip-icon">🔒</span>
+            <div class="tip-content">
+                <h4>安全支付</h4>
+                <p>支付过程受到加密保护</p>
+            </div>
+        </div>
+        <div class="tip-item">
+            <span class="tip-icon">⚡</span>
+            <div class="tip-content">
+                <h4>即时确认</h4>
+                <p>支付成功后立即确认订单</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 微信支付二维码模态框 -->
+<div id="qrCodeModal" class="modal">
+    <div class="modal-content">
+        <div class="qr-code">
+            <!-- 二维码将在这里显示 -->
+        </div>
+        <div class="payment-status">
+            <span class="status-icon">⏳</span>
+            <span class="status-text">请使用微信扫码支付</span>
+        </div>
+    </div>
+</div>
+
+<!-- 添加密码验证模态框 -->
+<div id="passwordModal" class="modal">
+    <div class="modal-content">
+        <h3>请输入支付密码</h3>
+        <div class="password-input">
+            <input type="password" id="paymentPassword" placeholder="请输入登录密码">
+        </div>
+        <div class="modal-buttons">
+            <button class="button-secondary" onclick="closePasswordModal()">取消</button>
+            <button class="button-primary" onclick="confirmPayment()">确认支付</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 倒计时功能
+    function startCountdown() {
+    let minutes = 15;
+    let seconds = 0;
+    
+    const countdownInterval = setInterval(() => {
+        if (seconds === 0) {
+            if (minutes === 0) {
+                clearInterval(countdownInterval);
+                alert('支付超时，订单已取消');
+                window.location.href = '{{ url_for("user_orders") }}';  // 修改这里，从 'orders' 改为 'user_orders'
+                return;
+            }
+            minutes--;
+            seconds = 59;
+        } else {
+            seconds--;
+        }
+        
+        document.getElementById('countdown').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }, 1000);
+}
+
+    // 计算最终支付金额
+    function calculateFinalAmount() {
+        let finalAmount = parseFloat("{{ order.total_amount }}");
+        const selectedCoupon = document.querySelector('input[name="coupon"]:checked');
+        const usePoints = document.getElementById('usePoints').checked;
+        
+        if (selectedCoupon) {
+            const couponAmount = parseFloat(selectedCoupon.closest('.coupon-item')
+                .querySelector('.coupon-amount').textContent.replace('￥', ''));
+            finalAmount -= couponAmount;
+            document.getElementById('couponDiscount').querySelector('span:last-child')
+                .textContent = `-￥${couponAmount.toFixed(2)}`;
+        }
+        
+        if (usePoints) {
+            const pointsDiscount = parseFloat("{{ points_discount }}");
+            finalAmount -= pointsDiscount;
+            document.getElementById('pointsDiscount').querySelector('span:last-child')
+                .textContent = `-￥${pointsDiscount.toFixed(2)}`;
+        }
+        
+        finalAmount = Math.max(0, finalAmount).toFixed(2);
+        document.getElementById('finalAmount').textContent = `￥${finalAmount}`;
+        document.getElementById('submitAmount').textContent = `￥${finalAmount}`;
+    }
+
+    // 支付处理
+    document.getElementById('payButton').addEventListener('click', () => {
+        document.getElementById('passwordModal').style.display = 'block';
+    });
+
+    function closePasswordModal() {
+        document.getElementById('passwordModal').style.display = 'none';
+        document.getElementById('paymentPassword').value = '';
+    }
+
+    async function confirmPayment() {
+        try {
+            // 检查是否使用积分抵扣
+            const usePoints = document.getElementById('usePoints').checked;
+            let pointsDiscount = 0;
+            
+            if (usePoints) {
+                pointsDiscount = parseFloat("{{ points_discount }}");
+            }
+            
+            const response = await fetch('{{ url_for("process_payment") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    booking_id: '{{ booking.booking_id }}',  // 确保作为字符串传递
+                    payment_method: document.querySelector('input[name="payment_method"]:checked').value,
+                    password: document.getElementById('paymentPassword').value,
+                    points_discount: pointsDiscount  // 添加积分抵扣信息
+                })
+            });
+            
+            const data = await response.json();
+            if (response.ok) {
+                alert('支付成功！');
+                window.location.href = data.redirect_url;
+            } else {
+                alert(data.message || '支付失败，请重试');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('支付失败，请检查网络连接');
+        }
+    }
+
+    // 页面加载时启动倒计时
+    document.addEventListener('DOMContentLoaded', () => {
+        startCountdown();
+        
+        // 监听优惠券和积分变化
+        document.querySelectorAll('input[name="coupon"]').forEach(input => {
+            input.addEventListener('change', calculateFinalAmount);
+        });
+        
+        document.getElementById('usePoints').addEventListener('change', calculateFinalAmount);
+    });
+</script>
+{% endblock %}
+
+<style>
+/* 密码验证模态框样式 */
+.password-input {
+    margin: 20px 0;
+}
+
+.password-input input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.button-secondary {
+    background-color: #f0f0f0;
+    color: #333;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.button-secondary:hover {
+    background-color: #e0e0e0;
+}
+</style>

@@ -1,0 +1,223 @@
+{% if results %}
+    {% for result in results %}
+    <div class="product-card list-card {% if result.type == '酒店' %}hotel-card{% elif result.type == '航班' %}flight-card{% elif result.type == '景点' %}attraction-card{% endif %}">
+        {% if result.type != '航班' %}
+            <div class="product-image">
+                {% if result.type == '酒店' %}
+                    <img src="{{ url_for('static', filename=result.product.images[0]) if result.product.images else 'images/default.jpg' }}" 
+                         alt="{{ result.product.name }}">
+                {% elif result.type == '景点' %}
+                    <img src="{{ url_for('static', filename=result.product.images[0]) if result.product.images else 'images/default.jpg' }}" 
+                         alt="{{ result.product.name }}">
+                {% endif %}
+            </div>
+        {% endif %}
+        <div class="product-info">
+            {% if result.type == '酒店' %}
+                <h3 class="product-title">{{ result.product.name }}</h3>
+                <div class="product-meta">
+                    {% if result.product.rating %}
+                    <span class="rating">
+                        <span class="icon">⭐</span>
+                        {{ "%.1f"|format(result.product.rating) }}分
+                    </span>
+                    {% endif %}
+                    <span class="location">
+                        <span class="icon">📍</span>
+                        {{ result.product.location }}
+                    </span>
+                </div>
+
+                <!-- 显示设施信息 -->
+                {% if result.product.amenities %}
+                <div class="tags-container">
+                    {% if result.product.amenities is mapping %}
+                        {% for key, amenity in result.product.amenities.items() %}
+                        <span class="tag">
+                            <span class="icon">{{ amenity.icon if amenity is mapping else '✓' }}</span>
+                            {{ amenity.name if amenity is mapping else amenity }}
+                        </span>
+                        {% endfor %}
+                    {% elif result.product.amenities is iterable and result.product.amenities is not string %}
+                        {% for amenity in result.product.amenities %}
+                        <span class="tag">
+                            <span class="icon">✓</span>
+                            {{ amenity }}
+                        </span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- 显示房型和政策信息 -->
+                {% if result.product.room_type %}
+                <div class="room-info">
+                    <span class="room-type">{{ result.product.room_type }}</span>
+                </div>
+                {% endif %}
+
+                <div class="product-actions">
+                    <div class="price-section">
+                        <span class="price-label">每晚价格</span>
+                        <span class="price-amount">￥{{ "%.0f"|format(result.product.price_per_night) }}</span>
+                    </div>
+                    
+                    <!-- 将所有按钮放在 action-buttons 容器中 -->
+                    <div class="action-buttons">
+                        <a href="{{ url_for('order_hotel', hotel_id=result.product.hotel_id) }}" 
+                           class="button button-primary">立即预订</a>
+                        <button class="button button-outline add-to-favorites" 
+                                data-product-type="hotel" data-product-id="{{ result.product.hotel_id }}">
+                            <span class="icon">❤️</span> 收藏
+                        </button>
+                        <a href="{{ url_for('view_comments', product_type='hotel', product_id=result.product.hotel_id) }}" 
+                           class="button button-outline">
+                            <span class="icon">💬</span> 查看评论
+                        </a>
+                        <a href="{{ url_for('view_map', type='hotel', id=result.product.hotel_id) }}" 
+                           class="button button-outline">
+                            <span class="icon">🗺️</span> 查看位置
+                        </a>
+                    </div>
+                </div>
+            {% elif result.type == '航班' %}
+                <div class="product-header">
+                    <div class="flight-info">
+                        <h3 class="product-title">{{ result.product.flight_number }}</h3>
+                        {% if result.product.airline %}
+                        <span class="airline">{{ result.product.airline }}</span>
+                        {% endif %}
+                    </div>
+                    {% if result.product.available_seats %}
+                    <div class="seat-info">
+                        <span class="icon">💺</span>
+                        剩余座位: {{ result.product.available_seats }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="flight-route">
+                    <div class="departure">
+                        <div class="time">{{ result.product.departure_time.strftime('%H:%M') if result.product.departure_time }}</div>
+                        <div class="city">{{ result.product.departure_city }}</div>
+                    </div>
+                    <div class="flight-duration">
+                        <div class="duration-line"></div>
+                        <span class="duration-text">
+                            {{ (result.product.arrival_time - result.product.departure_time).total_seconds() // 60 if result.product.departure_time and result.product.arrival_time }}分钟
+                        </span>
+                    </div>
+                    <div class="arrival">
+                        <div class="time">{{ result.product.arrival_time.strftime('%H:%M') if result.product.arrival_time }}</div>
+                        <div class="city">{{ result.product.arrival_city }}</div>
+                    </div>
+                </div>
+
+                <div class="product-actions">
+                    <div class="price-section">
+                        <span class="price-label">票价</span>
+                        <span class="price-amount">￥{{ "%.0f"|format(result.product.price) }}</span>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <a href="{{ url_for('order_flight', flight_id=result.product.flight_id) }}" 
+                           class="button button-primary">立即预订</a>
+                        <button class="button button-outline add-to-favorites" 
+                                data-product-type="flight" data-product-id="{{ result.product.flight_id }}">
+                            <span class="icon">❤️</span> 收藏
+                        </button>
+                    </div>
+                </div>
+            {% elif result.type == '景点' %}
+                <h3 class="product-title">{{ result.product.name }}</h3>
+                <div class="product-meta">
+                    {% if result.product.rating %}
+                    <span class="rating">
+                        <span class="icon">⭐</span>
+                        {{ "%.1f"|format(result.product.rating) }}分
+                    </span>
+                    {% endif %}
+                    <span class="location">
+                        <span class="icon">📍</span>
+                        {{ result.product.location }}
+                    </span>
+                    {% if result.product.visit_duration %}
+                    <span class="duration">
+                        <span class="icon">⏱️</span>
+                        建议游览{{ result.product.visit_duration }}分钟
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- 显示设施信息 -->
+                {% if result.product.facilities %}
+                <div class="tags-container">
+                    {% for key, facility in result.product.facilities.items() %}
+                    <span class="tag">
+                        <span class="icon">{{ facility.icon }}</span>
+                        {{ facility.name }}
+                    </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- 修改开放时间显示部分 -->
+                {% if result.product.opening_hours %}
+                <div class="opening-hours">
+                    <span class="icon">🕒</span>
+                    {{ result.product.opening_hours|format_opening_hours|safe }}
+                </div>
+                {% endif %}
+
+                <div class="product-actions">
+                    <div class="price-section">
+                        <span class="price-label">门票价格</span>
+                        <span class="price-amount">
+                            {% if result.product.ticket_price > 0 %}
+                            ￥{{ "%.0f"|format(result.product.ticket_price) }}
+                            {% else %}
+                            免费
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <a href="{{ url_for('order_attraction', attraction_id=result.product.attraction_id) }}" 
+                           class="button button-primary">立即预订</a>
+                        <button class="button button-outline add-to-favorites" 
+                                data-product-type="attraction" data-product-id="{{ result.product.attraction_id }}">
+                            <span class="icon">❤️</span> 收藏
+                        </button>
+                        <a href="{{ url_for('view_comments', product_type='attraction', product_id=result.product.attraction_id) }}" 
+                           class="button button-outline">
+                            <span class="icon">💬</span> 查看评论
+                        </a>
+                        <a href="{{ url_for('view_map', type='attraction', id=result.product.attraction_id) }}" 
+                           class="button button-outline">
+                            <span class="icon">🗺️</span> 查看位置
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    
+    {% if has_next %}
+    <div class="pagination">
+        <button class="load-more" data-page="{{ page + 1 }}" data-search-type="{{ search_type }}" data-keyword="{{ keyword }}">
+            加载更多
+        </button>
+    </div>
+    {% endif %}
+{% else %}
+    <div class="no-results">
+        <p>没有找到符合条件的结果</p>
+    </div>
+{% endif %}
+
+{% if error %}
+<div class="error-message">
+    <p>{{ error }}</p>
+</div>
+{% endif %}

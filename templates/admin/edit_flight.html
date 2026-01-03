@@ -1,0 +1,97 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">编辑航班</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">仪表板</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('admin_flights') }}">航班管理</a></li>
+        <li class="breadcrumb-item active">编辑航班</li>
+    </ol>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-edit me-1"></i>
+            编辑航班信息
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('edit_flight', flight_id=flight.flight_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="flight_number">航班号</label>
+                            <input type="text" class="form-control" id="flight_number" name="flight_number" 
+                                   value="{{ flight.flight_number }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="airline">航空公司</label>
+                            <input type="text" class="form-control" id="airline" name="airline" 
+                                   value="{{ flight.airline }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="departure_city">出发城市</label>
+                            <input type="text" class="form-control" id="departure_city" name="departure_city" 
+                                   value="{{ flight.departure_city }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="arrival_city">到达城市</label>
+                            <input type="text" class="form-control" id="arrival_city" name="arrival_city" 
+                                   value="{{ flight.arrival_city }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="departure_time">出发时间</label>
+                            <input type="datetime-local" class="form-control" id="departure_time" name="departure_time" 
+                                   value="{{ flight.departure_time.strftime('%Y-%m-%dT%H:%M') }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="arrival_time">到达时间</label>
+                            <input type="datetime-local" class="form-control" id="arrival_time" name="arrival_time" 
+                                   value="{{ flight.arrival_time.strftime('%Y-%m-%dT%H:%M') }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="price">价格</label>
+                            <input type="number" class="form-control" id="price" name="price" 
+                                   value="{{ flight.price }}" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="available_seats">可用座位数</label>
+                            <input type="number" class="form-control" id="available_seats" name="available_seats" 
+                                   value="{{ flight.available_seats }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">保存更改</button>
+                    <a href="{{ url_for('admin_flights') }}" class="btn btn-secondary">返回</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,590 @@
+/* 产品列表页面布局 */
+.product-container {
+    max-width: 1000px;
+    margin: var(--spacing-lg) auto;
+    padding: 0 var(--spacing-md);
+}
+
+/* 搜索过滤区域优化 */
+.search-filters {
+    background: var(--color-background-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: var(--spacing-xl);
+    margin-bottom: var(--spacing-xl);
+}
+
+/* 搜索标题 */
+.search-title {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-md);
+    padding-left: var(--spacing-xs);
+}
+
+/* 搜索表单布局优化 */
+.search-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: var(--spacing-lg);
+    align-items: end;
+}
+
+/* 表单组件样式优化 */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.form-group label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: 4px;
+}
+
+/* 统一输入框基础样式 */
+.form-input,
+.search-input,
+.date-input,
+.select-input,
+.number-input {
+    height: 42px;
+    padding: 0 var(--spacing-lg);
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    transition: all var(--transition-fast);
+    width: 100%;
+    box-shadow: var(--shadow-xs);
+}
+
+/* 统一输入框焦点状态 */
+.form-input:focus,
+.search-input:focus,
+.date-input:focus,
+.select-input:focus,
+.number-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: white rgba(52, 152, 219, 0.1);
+    outline: none;
+}
+
+/* 输入框占位符样式 */
+.form-input::placeholder,
+.search-input::placeholder,
+.date-input::placeholder,
+.number-input::placeholder {
+    color: var(--color-text-muted);
+}
+
+/* 搜索按钮样式 */
+.search-button {
+    width: 60px;
+    padding: 0 var(--spacing-md);
+    height: 42px;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    background-color: var(--color-primary);
+    color: rgb(255, 255, 255);
+    border: none;
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+}
+
+.search-button:hover {
+    background-color: var(--color-primary-dark);
+}
+
+/* 日期选择器图标 */
+.date-input {
+    padding-right: var(--spacing-md);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237f8c8d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='16' y1='2' x2='16' y2='6'%3E%3C/line%3E%3Cline x1='8' y1='2' x2='8' y2='6'%3E%3C/line%3E%3Cline x1='3' y1='10' x2='21' y2='10'%3E%3C/line%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--spacing-sm) center;
+    background-size: 16px;
+}
+
+/* 下拉框样式 */
+.select-input {
+    appearance: none;
+    padding-right: var(--spacing-xl);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237f8c8d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--spacing-sm) center;
+    background-size: 16px;
+}
+
+/* 产品列表布局优化 */
+.product-list {
+    max-width: 1200px;  /* 与搜索容器同宽 */
+    margin: 0 auto;
+    padding: 0 var(--spacing-lg);
+}
+
+/* 产品卡片样式优化 */
+.product-card {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    align-items: start;
+}
+
+.product-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-primary);
+}
+
+/* 图片样式 */
+.product-image {
+    width: 280px;
+    height: 180px;
+    margin-bottom: 0;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-image img {
+    transform: scale(1.05);
+}
+
+/* 信息区域 */
+.product-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    min-height: 180px;
+    justify-content: space-between;
+}
+
+/* 标题和评分 */
+.product-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.product-title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    background: rgba(241, 196, 15, 0.1);
+    border-radius: var(--radius-sm);
+    color: var(--color-warning);
+    font-weight: 500;
+}
+
+/* 设施图标组 */
+.amenities {
+    display: flex;
+    gap: var(--spacing-md);
+    margin: var(--spacing-md) 0;
+}
+
+.amenity-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: 6px var(--spacing-sm);
+    background: var(--color-background-secondary);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    transition: all var(--transition-fast);
+}
+
+/* 产品操作区域样式 */
+.product-actions {
+    display: flex;
+    justify-content: flex-start; /* 改为左对齐 */
+    align-items: center;
+    gap: var(--spacing-lg); /* 增加按钮之间的间距 */
+    margin-top: auto;
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--color-border);
+}
+
+/* 价格区域样式 */
+.price-section {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-xs);
+    margin-left: auto;
+}
+
+.price-label {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.price-amount {
+    color: var(--color-primary);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+}
+
+/* 按钮组容器 */
+.action-buttons {
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: center;
+}
+
+/* 按钮基础样式 */
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px var(--spacing-md);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+    transition: all var(--transition-base);
+    white-space: nowrap; /* 防止按钮文字换行 */
+}
+
+.button-primary {
+    background: var(--color-primary);
+    color: white;
+    border: none;
+}
+
+.button-outline {
+    background: transparent;
+    border: 1px solid var(--color-primary);
+    color: var(--color-primary);
+}
+
+.button-text {
+    background: transparent;
+    border: none;
+    color: var(--color-text-secondary);
+    padding: 0 var(--spacing-sm);
+}
+
+/* 悬停效果 */
+.button-primary:hover {
+    background: var(--color-primary-hover);
+    transform: translateY(-1px);
+}
+
+.button-outline:hover {
+    background: rgba(52, 152, 219, 0.1);
+}
+
+.button-text:hover {
+    color: var(--color-primary);
+}
+
+/* 响应式调整 */
+@media (max-width: 992px) {
+    .product-actions {
+        flex-wrap: wrap;
+        gap: var(--spacing-md);
+    }
+    
+    .action-buttons {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+    
+    .button {
+        flex: 1;
+        min-width: 120px;
+    }
+}
+
+@media (max-width: 768px) {
+    .product-card {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-buttons {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .button {
+        flex: 1;
+        min-width: 120px;
+    }
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] {
+    .product-card {
+        background: var(--color-card-background);
+        border-color: var(--color-border);
+    }
+    
+    .search-filters {
+        background: var(--color-background-secondary);
+    }
+    
+    .form-input,
+    .search-input,
+    .date-input,
+    .select-input,
+    .number-input {
+        background: var(--color-background-secondary);
+        border-color: var(--color-border);
+        color: var(--color-text-primary);
+    }
+    
+    .button-outline {
+        border-color: var(--color-border);
+        color: var(--color-text-primary);
+    }
+}
+
+/* 评分和标签样式优化 */
+.rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    background: rgba(241, 196, 15, 0.1);
+    border-radius: var(--radius-sm);
+    color: var(--color-warning);
+    font-weight: 500;
+}
+
+.tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    margin: var(--spacing-xs) 0;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px var(--spacing-sm);
+    background: var(--color-background-secondary);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+/* 分页样式优化 */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-xl);
+    padding: var(--spacing-lg) 0;
+}
+
+.page-link,
+.current-page {
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+    font-size: var(--font-size-sm);
+}
+
+.page-link {
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    text-decoration: none;
+}
+
+.current-page {
+    background: var(--color-primary);
+    color: white;
+}
+
+.page-link:hover {
+    background: var(--color-background-hover);
+    transform: translateY(-1px);
+}
+
+/* 响应式调整 */
+@media (max-width: 992px) {
+    .product-card {
+        grid-template-columns: 220px 1fr;
+    }
+    
+    .action-area {
+        grid-column: 1 / -1;
+        padding-left: 0;
+        border-left: none;
+        border-top: 1px solid var(--color-border);
+        padding-top: var(--spacing-md);
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 768px) {
+    .product-card {
+        grid-template-columns: 1fr; /* 单列布局 */
+    }
+    
+    .product-image {
+        width: 100%;
+        height: 180px;
+    }
+}
+@media (max-width: 992px) {
+    .search-form {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    
+    .search-button {
+        width: 100%;
+    }
+}
+
+/* 航班卡片特定样式 */
+.flight-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: var(--spacing-lg);
+    gap: var(--spacing-xl);
+}
+
+/* 航班信息头部 */
+.flight-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.flight-number {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.airline {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    padding: 4px 8px;
+    background: var(--color-background-secondary);
+    border-radius: var(--radius-sm);
+}
+
+/* 航班路线样式 */
+.flight-route {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--spacing-lg);
+    margin: var(--spacing-md) 0;
+}
+
+.departure, .arrival {
+    text-align: center;
+}
+
+.time {
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.city {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-top: var(--spacing-xs);
+}
+
+/* 航班时长显示 */
+.flight-duration {
+    position: relative;
+    text-align: center;
+}
+
+.duration-line {
+    height: 2px;
+    background: var(--color-primary);
+    position: relative;
+}
+
+.duration-line::before,
+.duration-line::after {
+    content: '•';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-primary);
+    font-size: 20px;
+}
+
+.duration-line::before {
+    left: -2px;
+}
+
+.duration-line::after {
+    right: -2px;
+}
+
+.duration-text {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--color-background-secondary);
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+/* 座位信息 */
+.seat-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: 4px 8px;
+    background: rgba(46, 204, 113, 0.1);
+    border-radius: var(--radius-sm);
+    color: var(--color-success);
+    font-size: var(--font-size-sm);
+}
+
+/* 价格和操作区域 */
+.product-actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* 改为左对齐 */
+    gap: var(--spacing-md);
+    min-width: 200px;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .flight-card {
+        grid-template-columns: 1fr;
+    }
+    
+    .flight-route {
+        gap: var(--spacing-md);
+    }
+    
+    .product-actions {
+        border-top: 1px solid var(--color-border);
+        padding-top: var(--spacing-md);
+        min-width: auto;
+    }
+}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}景点列表 - Traveler{% endblock %}
+
+{% block content %}
+<div class="product-container">
+    <!-- 搜索过滤区 -->
+    <div class="search-filters">
+        <form class="search-form" method="GET"> 
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <input type="text" id="keyword" name="keyword" placeholder="搜索景点名称或描述" 
+                       value="{{ request.args.get('keyword', '') }}" class="search-input">
+            </div>
+            <div class="form-group">
+                <select name="price_range" id="price_range" class="select-input">
+                    <option value="">价格范围</option>
+                    <option value="0-100" {% if request.args.get('price_range') == '0-100' %}selected{% endif %}>
+                        ¥100以下
+                    </option>
+                    <option value="100-200" {% if request.args.get('price_range') == '100-200' %}selected{% endif %}>
+                        ¥100-200
+                    </option>
+                    <option value="200-500" {% if request.args.get('price_range') == '200-500' %}selected{% endif %}>
+                        ¥200-500
+                    </option>
+                    <option value="500+" {% if request.args.get('price_range') == '500+' %}selected{% endif %}>
+                        ¥500以上
+                    </option>
+                </select>
+            </div>
+            <div class="form-group">
+                <button type="submit" id="search-button" class="search-button">搜索</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 景点列表 -->
+    <div class="product-list">
+        {% for attraction in attractions.items %}
+        <div class="product-card list-card attraction-card">
+            <div class="product-image">
+                <img src="{{ url_for('static', filename=attraction.images[0]) if attraction.images else 'images/default_attraction.jpg' }}" 
+                     alt="{{ attraction.name }}">
+            </div>
+            <div class="product-info">
+                <h3 class="product-title">{{ attraction.name }}</h3>
+                <div class="product-meta">
+                    {% if attraction.rating %}
+                    <span class="rating">
+                        <span class="icon">⭐</span>
+                        {{ "%.1f"|format(attraction.rating) }}分
+                    </span>
+                    {% endif %}
+                    <span class="location">
+                        <span class="icon">📍</span>
+                        {{ attraction.description }}
+                    </span>
+                    {% if attraction.visit_duration %}
+                    <span class="duration">
+                        <span class="icon">⏱️</span>
+                        建议游览{{ attraction.visit_duration }}分钟
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- 显示设施信息 -->
+                {% if attraction.facilities %}
+                <div class="tags-container">
+                    {% for key, facility in attraction.facilities.items() %}
+                    <span class="tag">
+                        <span class="icon">{{ facility.icon }}</span>
+                        {{ facility.name }}
+                    </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- 修改开放时间显示部分 -->
+                {% if attraction.opening_hours %}
+                <div class="opening-hours">
+                    <span class="icon">🕒</span>
+                    {{ attraction.opening_hours|format_opening_hours|safe }}
+                </div>
+                {% endif %}
+
+                <!-- 显示门票价格 -->
+                <div class="product-actions">
+                    <div class="price-section">
+                        <span class="price-label">门票价格</span>
+                        <span class="price-amount">
+                            {% if attraction.ticket_price > 0 %}
+                            ￥{{ "%.0f"|format(attraction.ticket_price) }}
+                            {% else %}
+                            免费
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <!-- 将所有按钮放在 action-buttons 容器中 -->
+                    <div class="action-buttons">
+                        <a href="{{ url_for('order_attraction', attraction_id=attraction.attraction_id) }}" 
+                           class="button button-primary">立即预订</a>
+                        <button class="button button-outline add-to-favorites" 
+                                data-product-type="attraction" data-product-id="{{ attraction.attraction_id }}">
+                            <span class="icon">❤️</span> 收藏
+                        </button>
+                        <a href="{{ url_for('view_comments', product_type='attraction', product_id=attraction.attraction_id) }}" 
+                           class="button button-outline">
+                            <span class="icon">💬</span> 查看评论
+                        </a>
+                        <a href="{{ url_for('view_map', type='attraction', id=attraction.attraction_id) }}" 
+                           class="button button-outline">
+                            <span class="icon">🗺️</span> 查看位置
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="no-results">
+            <p>暂无符合条件的景点</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 分页 -->
+    {% if attractions.pages > 1 %}
+    <div class="pagination">
+        {% if attractions.has_prev %}
+        <a href="{{ url_for('attractions', page=attractions.prev_num, **request.args) }}" 
+           class="page-link">&laquo; 上一页</a>
+        {% endif %}
+        
+        {% for page in attractions.iter_pages() %}
+            {% if page %}
+                {% if page != attractions.page %}
+                <a href="{{ url_for('attractions', page=page, **request.args) }}" 
+                   class="page-link">{{ page }}</a>
+                {% else %}
+                <span class="current-page">{{ page }}</span>
+                {% endif %}
+            {% else %}
+                <span class="ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+        
+        {% if attractions.has_next %}
+        <a href="{{ url_for('attractions', page=attractions.next_num, **request.args) }}" 
+           class="page-link">下一页 &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/favorites.js') }}"></script>
+<script>
+    // 其他脚本
+</script>
+{% endblock %} 

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - Traveler{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-image">
+        <div class="auth-overlay"></div>
+        <div class="auth-image-text">
+            <h2>加入Traveler</h2>
+            <p>开启您的环球之旅</p>
+        </div>
+    </div>
+    
+    <div class="auth-form">
+        <div class="form-header">
+            <h2 class="auth-title">创建账号</h2>
+            <p class="auth-subtitle">填写以下信息完成注册</p>
+        </div>
+        
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for message in messages %}
+                            <div class="flash-message">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        
+        <form method="POST" action="{{ url_for('register') }}" class="auth-form">
+            {{ form.csrf_token }}
+            
+            <div class="auth-form-group">
+                <label class="form-label" for="username">
+                    <span class="label-icon">👤</span>
+                    用户名
+                </label>
+                {{ form.username(class="form-input", required=true) }}
+            </div>
+            
+            <div class="auth-form-group">
+                <label class="form-label" for="email">
+                    <span class="label-icon">📧</span>
+                    电子邮箱
+                </label>
+                {{ form.email(class="form-input", required=true) }}
+            </div>
+            
+            <div class="auth-form-group">
+                <label class="form-label" for="password">
+                    <span class="label-icon">🔒</span>
+                    密码
+                </label>
+                <div class="password-input">
+                    {{ form.password(class="form-input", type="password", required=true) }}
+                    <button type="button" class="password-toggle"></button>
+                </div>
+                <p class="password-hint">密码至少包含6个字符</p>
+            </div>
+            
+            <button type="submit" class="auth-button auth-button-primary auth-button-block">注册</button>
+        </form>
+        
+        <div class="form-footer">
+            <p>已有账号？<a href="{{ url_for('login') }}" class="link-primary">立即登录</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

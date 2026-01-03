@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}订单确认 - Traveler{% endblock %}
+
+{% block content %}
+<div class="confirmation-container">
+    <div class="confirmation-status success">
+        <div class="status-icon">✓</div>
+        <h2 class="status-title">支付成功</h2>
+        <p class="status-message">您的订单已确认，感谢您的预订！</p>
+    </div>
+
+    <div class="confirmation-details">
+        <!-- 订单信息卡片 -->
+        <div class="confirmation-card">
+            <div class="card-header">
+                <h3 class="card-title">订单信息</h3>
+                <span class="order-number">订单号：{{ order.order_number }}</span>
+            </div>
+
+            <div class="order-info">
+                <div class="info-group">
+                    <div class="info-item">
+                        <span class="info-label">订单状态</span>
+                        <span class="info-value status-tag success">已支付</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">下单时间</span>
+                        <span class="info-value">{{ order.created_at }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">支付方式</span>
+                        <span class="info-value">{{ order.payment_method }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-details">
+                <div class="product-image">
+                    <img src="{{ order.product_image }}" alt="{{ order.product_name }}">
+                </div>
+                <div class="product-info">
+                    <h4 class="product-name">{{ order.product_name }}</h4>
+                    <div class="booking-details">
+                        {% if order.type == '酒店' %}
+                        <div class="detail-item">
+                            <span class="detail-icon">📅</span>
+                            <span>入住：{{ order.check_in }} - {{ order.check_out }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">👥</span>
+                            <span>{{ order.room_type }}，{{ order.guests }}人</span>
+                        </div>
+                        {% elif order.type == '景点' %}
+                        <div class="detail-item">
+                            <span class="detail-icon">📅</span>
+                            <span>游玩日期：{{ order.visit_date }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">👥</span>
+                            <span>{{ order.ticket_type }}，{{ order.visitor_count }}人</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="price-summary">
+                <div class="price-item">
+                    <span>商品金额</span>
+                    <span>￥{{ order.product_price }}</span>
+                </div>
+                {% if order.service_fee %}
+                <div class="price-item">
+                    <span>服务费</span>
+                    <span>￥{{ order.service_fee }}</span>
+                </div>
+                {% endif %}
+                <div class="price-total">
+                    <span>实付金额</span>
+                    <span class="total-amount">￥{{ order.total_amount }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 出行信息卡片 -->
+        <div class="confirmation-card">
+            <h3 class="card-title">出行信息</h3>
+            <div class="travel-info">
+                <div class="qr-code">
+                    <img src="{{ order.qr_code }}" alt="订单二维码">
+                    <p class="qr-tip">请在使用时出示此二维码</p>
+                </div>
+                
+                {% if order.travel_notes %}
+                <div class="travel-notes">
+                    <h4>使用须知</h4>
+                    <ul class="notes-list">
+                        {% for note in order.travel_notes %}
+                        <li class="note-item">
+                            <span class="note-icon">{{ note.icon }}</span>
+                            <span class="note-text">{{ note.content }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="confirmation-actions">
+        <a href="{{ url_for('bookings') }}" class="button button-primary">查看订单</a>
+        <a href="{{ url_for('index') }}" class="button button-outline">返回首页</a>
+    </div>
+
+    <!-- 推荐服务 -->
+    <div class="recommendations">
+        <h3 class="section-title">相关推荐</h3>
+        <div class="recommendation-grid">
+            {% for item in recommendations %}
+            <div class="recommendation-card">
+                <div class="card-image">
+                    <img src="{{ item.image }}" alt="{{ item.name }}">
+                </div>
+                <div class="card-content">
+                    <h4 class="card-title">{{ item.name }}</h4>
+                    <p class="card-description">{{ item.description }}</p>
+                    <div class="card-footer">
+                        <span class="price">￥{{ item.price }}</span>
+                        <a href="{{ item.url }}" class="button button-small">查看详情</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,95 @@
+/* 1. 统一夜间模式的颜色变量 */
+[data-theme="dark"] {
+    /* 背景色系统 */
+    --color-background-primary: #1a1b1e;
+    --color-background-secondary: #2c2e33;
+    --color-background-tertiary: #3a3c42;
+    --color-card-background: #2c2e33;
+    
+    /* 文本颜色系统 */
+    --color-text-primary: #e5e7eb;
+    --color-text-secondary: #9ca3af;
+    --color-text-muted: #6b7280;
+    
+    /* 边框颜色 */
+    --color-border: rgba(255, 255, 255, 0.1);
+    
+    /* 投影效果 */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+    
+    /* 毛玻璃效果 */
+    --backdrop-blur: blur(8px);
+}
+
+/* 2. 通用组件夜间模式适配 */
+[data-theme="dark"] {
+    /* 卡片组件 */
+    .card {
+        background: var(--color-card-background);
+        border-color: var(--color-border);
+    }
+    
+    /* 输入框组件 */
+    input, select, textarea {
+        background: var(--color-background-secondary);
+        color: var(--color-text-primary);
+        border-color: var(--color-border);
+    }
+    
+    /* 按钮组件 */
+    .button {
+        &:not(.button-primary):not(.button-secondary) {
+            background: var(--color-background-secondary);
+            color: var(--color-text-primary);
+            border-color: var(--color-border);
+        }
+        
+        &:hover {
+            background: var(--color-background-tertiary);
+        }
+    }
+}
+
+/* 3. 特定页面组件优化 */
+[data-theme="dark"] {
+    /* 搜索结果卡片 */
+    .result-card {
+        background: var(--color-card-background);
+        border-color: var(--color-border);
+        
+        &:hover {
+            background: var(--color-background-tertiary);
+            border-color: var(--color-primary);
+        }
+    }
+    
+    /* 产品列表 */
+    .product-card {
+        background: var(--color-card-background);
+        border-color: var(--color-border);
+    }
+    
+    /* 评论区域 */
+    .comment-container {
+        background: var(--color-background-primary);
+        
+        .comment-card {
+            background: var(--color-card-background);
+        }
+    }
+    
+    /* 模态框 */
+    .modal-content {
+        background: var(--color-background-primary);
+        border-color: var(--color-border);
+    }
+}
+
+/* 4. 过渡动画优化 */
+* {
+    transition: background-color 0.3s ease,
+                border-color 0.3s ease,
+                color 0.3s ease,
+                box-shadow 0.3s ease;
+} 

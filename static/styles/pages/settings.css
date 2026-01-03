@@ -1,0 +1,324 @@
+.settings-container {
+    display: flex;
+    gap: var(--spacing-xl);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--spacing-lg);
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .settings-container {
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+}
+
+/* 侧边栏样式 */
+.settings-sidebar {
+    flex: 0 0 240px;
+    background: var(--color-card-background);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    height: fit-content;
+}
+
+.settings-nav {
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-md);
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md);
+    color: var(--color-text-secondary);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.settings-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.settings-section {
+    display: none;
+    background: var(--color-background-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: var(--spacing-xl);
+}
+
+.settings-section.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+/* 设置组样式 */
+.settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-lg);
+    background: var(--color-background-secondary);
+    border-radius: var(--radius-md);
+    transition: all 0.3s ease;
+}
+
+.setting-item:hover {
+    background: var(--color-background-hover);
+    transform: translateY(-1px);
+}
+
+/* 表单控件样式 */
+.setting-control {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    min-width: 200px;
+}
+
+.select-control {
+    appearance: none;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    min-width: 180px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.select-control:hover {
+    border-color: var(--color-primary);
+}
+
+.select-control:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+/* 开关按钮样式 */
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--color-border);
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background-color: var(--color-primary);
+}
+
+.toggle-switch input:checked + .toggle-slider:before {
+    transform: translateX(24px);
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 响应式设计优化 */
+@media (max-width: 768px) {
+    .settings-container {
+        flex-direction: column;
+        padding: var(--spacing-md);
+    }
+
+    .settings-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: var(--spacing-sm);
+    }
+
+    .nav-item {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .setting-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-md);
+    }
+
+    .setting-control {
+        width: 100%;
+    }
+
+    .select-control {
+        width: 100%;
+    }
+}
+
+/* 表单组样式 */
+.form-group {
+    margin-bottom: var(--spacing-lg);
+}
+
+.form-group input {
+    width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+/* 按钮样式 */
+.button {
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.button-primary {
+    background: var(--color-primary);
+    color: white;
+}
+
+.button-primary:hover {
+    background: var(--color-primary-dark);
+}
+
+.button-danger {
+    background: var(--color-error);
+    color: white;
+}
+
+.button-danger:hover {
+    background: var(--color-error-dark);
+}
+
+/* 设置项在暗色主题下的样式 */
+:root[data-theme="dark"] .setting-item {
+    background: var(--color-background-secondary);
+}
+
+:root[data-theme="dark"] .setting-item:hover {
+    background: var(--color-background-hover);
+}
+
+/* 表单控件在暗色主题下的样式 */
+:root[data-theme="dark"] .select-control {
+    background-color: var(--color-background-secondary);
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
+}
+
+:root[data-theme="dark"] .select-control:hover {
+    border-color: var(--color-primary);
+}
+
+/* 开关按钮在暗色主题下的样式 */
+:root[data-theme="dark"] .toggle-slider {
+    background-color: var(--color-border);
+}
+
+:root[data-theme="dark"] .toggle-slider:before {
+    background-color: var(--color-background-primary);
+}
+
+:root[data-theme="dark"] .toggle-switch input:checked + .toggle-slider {
+    background-color: var(--color-primary);
+}
+
+/* 表单输入框在暗色主题下的样式 */
+:root[data-theme="dark"] .form-group input {
+    background: var(--color-background-secondary);
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
+}
+
+:root[data-theme="dark"] .form-group input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(74, 163, 223, 0.2);
+}
+
+/* 消息提示样式 */
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    background: var(--color-background-primary);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast-success {
+    background: var(--color-secondary);
+    color: white;
+}
+
+.toast-error {
+    background: var(--color-error);
+    color: white;
+}

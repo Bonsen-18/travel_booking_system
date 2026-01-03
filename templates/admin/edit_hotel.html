@@ -1,0 +1,196 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="edit-hotel-container">
+    <h2>编辑酒店信息</h2>
+    
+    <!-- 显示现有图片 -->
+    {% if hotel.images %}
+    <div class="current-images">
+        <h3>现有图片</h3>
+        <div class="image-grid">
+            {% for image_path in hotel.images %}
+            <div class="image-item">
+                <img src="/static/{{ image_path }}" alt="酒店图片">
+                <button class="delete-image" data-image="{{ image_path }}">删除</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- 编辑表单 -->
+    <form method="POST" enctype="multipart/form-data" class="edit-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        
+        <div class="form-group">
+            <label for="name">酒店名称</label>
+            <input type="text" id="name" name="name" value="{{ hotel.name }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">描述</label>
+            <textarea id="description" name="description" rows="4">{{ hotel.description }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="price_per_night">每晚价格</label>
+            <input type="number" id="price_per_night" name="price_per_night" 
+                   value="{{ hotel.price_per_night }}" step="0.01" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="location">位置</label>
+            <input type="text" id="location" name="location" value="{{ hotel.location }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="images">添加新图片</label>
+            <input type="file" id="images" name="images" multiple accept="image/*">
+            <small class="form-text text-muted">
+                支持 jpg、png、gif、webp 格式，每张图片不超过 5MB
+            </small>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">保存修改</button>
+            <a href="{{ url_for('admin_hotels') }}" class="btn btn-secondary">返回列表</a>
+        </div>
+    </form>
+</div>
+
+<style>
+.edit-hotel-container {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.image-item {
+    position: relative;
+}
+
+.image-item img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.delete-image {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255, 59, 48, 0.9);
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-text {
+    color: #666;
+    font-size: 14px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: #007bff;
+    color: white;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+</style>
+
+<script>
+document.querySelectorAll('.delete-image').forEach(button => {
+    button.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (confirm('确定要删除这张图片吗？')) {
+            const imagePath = button.getAttribute('data-image');
+            try {
+                const response = await fetch(`/admin/delete_hotel_image/{{ hotel.hotel_id }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ image_path: imagePath })
+                });
+                
+                if (response.ok) {
+                    button.closest('.image-item').remove();
+                } else {
+                    const data = await response.json();
+                    alert(data.message || '删除失败，请重试');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('删除失败，请重试');
+            }
+        }
+    });
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,211 @@
+{% extends "admin/base.html" %}
+
+{% block title %}编辑景点 - 管理系统{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">编辑景点信息</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('edit_attraction', attraction_id=attraction.attraction_id) }}" 
+                  enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="row">
+                    <!-- 基本信息 -->
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label for="name" class="form-label">景点名称 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   value="{{ attraction.name }}" required>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="location" class="form-label">地址 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="location" name="location" 
+                                   value="{{ attraction.location }}" required>
+                            <small class="form-text text-muted">示例格式：城市名称,纬度,经度 (例如: 西安市,34.2596,108.9486)</small>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="ticket_price" class="form-label">门票价格 <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">¥</span>
+                                <input type="number" step="0.01" min="0" class="form-control" id="ticket_price" name="ticket_price" 
+                                       value="{{ attraction.ticket_price }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 详细信息 -->
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label for="opening_hours" class="form-label">开放时间</label>
+                            <input type="text" class="form-control" id="opening_hours" name="opening_hours" 
+                                   value="{{ attraction.opening_hours }}">
+                            <small class="form-text text-muted">例如: {"monday":"9:00-17:00","tuesday":"9:00-17:00"}</small>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="visit_duration" class="form-label">建议游览时长（分钟）</label>
+                            <input type="number" min="0" class="form-control" id="visit_duration" name="visit_duration" 
+                                   value="{{ attraction.visit_duration or 60 }}">
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label class="form-label">景点设施</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="facility_keys" value="parking" id="parking"
+                                               {% if 'parking' in selected_facilities %}checked{% endif %}>
+                                        <label class="form-check-label" for="parking">🅿 停车场</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="facility_keys" value="rest" id="rest"
+                                               {% if 'rest' in selected_facilities %}checked{% endif %}>
+                                        <label class="form-check-label" for="rest">☕ 休息区</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="facility_keys" value="toilet" id="toilet"
+                                               {% if 'toilet' in selected_facilities %}checked{% endif %}>
+                                        <label class="form-check-label" for="toilet">🚻 卫生间</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="facility_keys" value="shop" id="shop"
+                                               {% if 'shop' in selected_facilities %}checked{% endif %}>
+                                        <label class="form-check-label" for="shop">🏪 文创商店</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="facility_keys" value="guide" id="guide"
+                                               {% if 'guide' in selected_facilities %}checked{% endif %}>
+                                        <label class="form-check-label" for="guide">🎤 讲解服务</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="facility_keys" value="locker" id="locker"
+                                               {% if 'locker' in selected_facilities %}checked{% endif %}>
+                                        <label class="form-check-label" for="locker">👜 存包处</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 描述信息 -->
+                <div class="form-group mb-4">
+                    <label for="description" class="form-label">景点描述 <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="description" name="description" rows="4" required>{{ attraction.description }}</textarea>
+                </div>
+                
+                <!-- 图片上传 -->
+                <div class="form-group mb-3">
+                    <label for="images" class="form-label">上传图片</label>
+                    <input type="file" class="form-control" id="images" name="images" multiple accept="image/*">
+                    <small class="form-text text-muted">可选择多张图片上传，支持的格式：JPG, JPEG, PNG, GIF。</small>
+                </div>
+                
+                <!-- 当前图片 -->
+                {% if attraction.images %}
+                <div class="mb-4">
+                    <label class="form-label">当前图片</label>
+                    <div class="row">
+                        {% for image in attraction.images %}
+                        <div class="col-md-3 col-sm-4 col-6 mb-3">
+                            <div class="card h-100">
+                                <img src="{{ url_for('static', filename=image) }}" class="card-img-top" style="height: 150px; object-fit: cover;" alt="景点图片">
+                                <div class="card-body p-2 text-center">
+                                    <small class="text-muted">{{ image.split('/')[-1] }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url_for('admin_attractions') }}" class="btn btn-secondary">取消</a>
+                    <button type="submit" class="btn btn-primary">保存更改</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 图片预览功能
+    document.getElementById('images').addEventListener('change', function(event) {
+        const previewContainer = document.createElement('div');
+        previewContainer.className = 'row mt-3 mb-4';
+        previewContainer.id = 'image-preview-container';
+        
+        const label = document.createElement('label');
+        label.className = 'form-label';
+        label.textContent = '新上传图片预览';
+        
+        // 插入到图片上传控件后面
+        const uploadControl = document.getElementById('images').parentNode;
+        uploadControl.insertAdjacentElement('afterend', label);
+        label.insertAdjacentElement('afterend', previewContainer);
+        
+        const files = event.target.files;
+        if (!files || files.length === 0) return;
+        
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            if (!file.type.startsWith('image/')) continue;
+            
+            const col = document.createElement('div');
+            col.className = 'col-md-3 col-sm-4 col-6 mb-3';
+            
+            const card = document.createElement('div');
+            card.className = 'card h-100';
+            
+            const img = document.createElement('img');
+            img.className = 'card-img-top';
+            img.style.height = '150px';
+            img.style.objectFit = 'cover';
+            
+            // 使用FileReader读取文件内容
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            
+            const cardBody = document.createElement('div');
+            cardBody.className = 'card-body p-2 text-center';
+            cardBody.innerHTML = `<small class="text-muted">${file.name}</small>`;
+            
+            card.appendChild(img);
+            card.appendChild(cardBody);
+            col.appendChild(card);
+            previewContainer.appendChild(col);
+        }
+    });
+    
+    // 格式化开放时间
+    document.getElementById('opening_hours').addEventListener('blur', function() {
+        try {
+            const value = this.value.trim();
+            if (value && !value.startsWith('{')) {
+                return; // 不是JSON格式，不处理
+            }
+            
+            if (value) {
+                const parsed = JSON.parse(value);
+                this.value = JSON.stringify(parsed);
+            }
+        } catch (e) {
+            alert('开放时间格式错误，请检查JSON格式');
+        }
+    });
+</script>
+{% endblock %} 

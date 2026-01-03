@@ -1,0 +1,307 @@
+/* 基础布局 */
+.user-center {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* 用户头部 */
+.user-header {
+    background: linear-gradient(135deg, #4f9cf9, #3b82f6);
+    border-radius: 12px;
+    padding: 35px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .user-header {
+    background: var(--color-card-background);
+    color: var(--color-text-primary);
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: white;
+    margin-bottom: 24px;
+}
+
+/* 用户头像样式 */
+.profile__avatar-wrapper {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    overflow: hidden;
+}
+
+.profile__avatar-text {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.2);
+    text-transform: uppercase;
+    line-height: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.profile__avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 用户信息 */
+.user-name {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.user-meta {
+    display: flex;
+    gap: 20px;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* 用户统计 */
+.user-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    margin-top: 24px;
+}
+
+.stat-item {
+    text-align: center;
+    color: white;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.stat-item:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+.stat-value {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.stat-label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* 内容卡片 */
+.content-card {
+    background: white;
+    border-radius: 8px;
+    padding: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 区块标题 */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.section-header h2 {
+    font-size: 18px;
+    font-weight: 500;
+    margin: 0;
+    color: #202124;
+}
+
+/* 表单样式 */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    color: #5f6368;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.form-control[readonly] {
+    background-color: #f8f9fa;
+    cursor: default;
+}
+
+.form-control:focus {
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    outline: none;
+}
+
+textarea.form-control {
+    height: 100px;
+    resize: none;
+}
+
+/* 按钮样式 */
+.profile-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: #1a73e8;
+    color: white;
+    border: none;
+}
+
+.btn-primary:hover {
+    background: #1557b0;
+}
+
+.btn-secondary {
+    background: #f1f3f4;
+    color: #3c4043;
+    border: 1px solid #dadce0;
+}
+
+.btn-secondary:hover {
+    background: #e8eaed;
+}
+
+.form-actions {
+    margin-top: 24px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .user-stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+    
+    .user-meta {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .profile-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .user-center {
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+}
+
+/* 用户头部 */
+[data-theme="dark"] .user-header {
+    background: var(--color-card-background);
+    color: var(--color-text-primary);
+}
+
+/* 用户统计 */
+[data-theme="dark"] .stat-item {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--color-text-primary);
+}
+
+/* 内容卡片 */
+[data-theme="dark"] .content-card {
+    background: var(--color-card-background);
+    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+}
+
+/* 按钮样式 */
+[data-theme="dark"] .btn-primary {
+    background: var(--color-primary);
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .btn-secondary {
+    background: var(--color-background-secondary);
+    color: var(--color-text-secondary);
+}
+
+/* 个人资料标题颜色 */
+[data-theme="dark"] .section-header h2 {
+    color: var(--color-text-primary);
+}
+
+/* 个人简介框和输入框样式 */
+[data-theme="dark"] .form-control,
+[data-theme="dark"] textarea.form-control {
+    background-color: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+}
+
+/* 统一输入框长度 */
+.form-group {
+    width: 100%;
+}

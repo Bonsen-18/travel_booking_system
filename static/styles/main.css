@@ -1,0 +1,43 @@
+/* 1. 基础样式 */
+@import 'base/variables.css';
+@import 'base/reset.css';
+@import 'base/typography.css';
+@import 'base/layout.css';
+
+/* 2. 组件样式 */
+@import 'components/header.css';
+@import 'components/footer.css';
+@import 'components/buttons.css';
+@import 'components/forms.css';
+@import 'components/cards.css';
+@import 'components/modal.css';
+@import 'components/rating.css';
+@import 'components/pagination.css';
+@import 'components/messages.css';
+@import 'components/filters.css';
+
+/* 3. 页面样式 */
+@import 'pages/auth.css';
+@import 'pages/bookings.css';
+@import 'pages/comment.css';
+@import 'pages/confirmation.css';
+@import 'pages/favorites.css';
+@import 'pages/index.css';
+@import 'pages/map.css';
+@import 'pages/order.css';
+@import 'pages/payment.css';
+@import 'pages/points.css';
+@import 'pages/product_list.css';
+@import 'pages/search_results.css';
+@import 'pages/settings.css';
+@import 'pages/user_center.css';
+@import 'pages/view_comments.css';
+@import 'pages/about.css';
+@import 'pages/help.css';
+@import 'pages/terms.css';
+@import 'pages/privacy.css';
+
+/* 4. 工具类样式 */
+@import 'utils/animations.css';
+@import 'utils/responsive.css';
+@import 'utils/theme-utils.css';

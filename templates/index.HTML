@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - Traveler{% endblock %}
+
+{% block main_class %}home-page{% endblock %}
+
+{% block content %}
+<div class="home-content">
+    <h2 class="welcome-title">探索世界的每个角落</h2>
+    
+    <!-- 搜索类型标签 -->
+    <div class="search-tabs">
+        <button type="button" class="search-tab active" data-type="all">全部</button>
+        <button type="button" class="search-tab" data-type="hotel">酒店</button>
+        <button type="button" class="search-tab" data-type="flight">机票</button>
+        <button type="button" class="search-tab" data-type="attraction">景点</button>
+    </div>
+
+    <!-- 简化的搜索表单 -->
+    <form class="search-form" action="{{ url_for('search') }}" method="get">
+        <input type="hidden" name="type" id="search-type" value="all">
+        <div class="home-search-input-group">
+            <input 
+                type="text" 
+                name="keyword" 
+                placeholder="搜索目的地、酒店、景点..."
+                id="search-input"
+            >
+            <button type="submit">
+                <span class="icon">🔍</span>
+            </button>
+        </div>
+    </form>
+
+    <div id="search-results"></div>
+    
+    <!-- 推荐内容区域 -->
+    <div class="recommendations-section">
+        <h3>热门推荐</h3>
+        <div class="recommendations-content">
+            {% for item in recommendations %}
+            <div class="recommendation-card">
+                <div class="card-image">
+                    <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                    {% if item.discount %}
+                    <span class="discount-badge">{{ item.discount }}</span>
+                    {% endif %}
+                </div>
+                <div class="card-content">
+                    <h4 class="card-title">{{ item.name }}</h4>
+                    <p class="card-description">{{ item.description }}</p>
+                    <div class="card-meta">
+                        <span class="price">￥{{ item.price }}</span>
+                        <span class="rating">
+                            <span class="stars">⭐</span>
+                            {{ item.rating }}
+                        </span>
+                    </div>
+                    <a href="{{ url_for('product_detail', type=item.type, id=item.id) }}" class="button button-primary">查看详情</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- 目的地展示 -->
+    <div class="destinations-grid">
+        <div class="grid-item large">
+            <img src="{{ url_for('static', filename='images/北京.jpg') }}" alt="旅行目的地1">
+            <div class="grid-content">
+                <h3>探索北京</h3>
+                <p>感受古都魅力</p>
+            </div>
+        </div>
+        <div class="grid-item">
+            <img src="{{ url_for('static', filename='images/上海.jpg') }}" alt="旅行目的地2">
+            <div class="grid-content">
+                <h3>游览上海</h3>
+                <p>现代都市风情</p>
+            </div>
+        </div>
+        <div class="grid-item">
+            <img src="{{ url_for('static', filename='images/杭州.jpg') }}" alt="旅行目的地3">
+            <div class="grid-content">
+                <h3>畅游杭州</h3>
+                <p>人间天堂</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 每日引用 -->
+    <section class="daily-quote">
+        <blockquote id="quote-text"></blockquote>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/favorites.js') }}"></script>
+<script>
+    const searchForm = document.querySelector('.search-form');
+    const searchResults = document.getElementById('search-results');
+    const loadingIndicator = document.createElement('div');
+    loadingIndicator.textContent = '加载中...';
+    loadingIndicator.style.display = 'none';
+    searchResults.appendChild(loadingIndicator);
+
+    // 处理搜索类型切换
+    const searchTabs = document.querySelectorAll('.search-tab');
+    const searchTypeInput = document.getElementById('search-type');
+
+    searchTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            searchTabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            searchTypeInput.value = this.getAttribute('data-type');
+        });
+    });
+
+    searchForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+        loadingIndicator.style.display = 'block';
+
+        const formData = new FormData(this);
+        const params = new URLSearchParams(formData).toString();
+        const url = `{{ url_for('search') }}?${params}`;
+
+        fetch(url, {
+            method: 'GET'
+        })
+        .then(response => response.text())
+        .then(html => {
+            loadingIndicator.style.display = 'none';
+            searchResults.innerHTML = html;  // 确保这里的 searchResults 是正确的 DOM 元素
+            
+            // 初始化加载更多按钮事件监听
+            initLoadMoreButton();
+            
+            // 初始化搜索结果中的收藏按钮
+            initFavoriteButtons();
+        })
+        .catch(error => {
+            loadingIndicator.style.display = 'none';
+            alert('加载失败，请重试');
+        });
+    });
+
+    // 初始化加载更多按钮的点击事件
+    function initLoadMoreButton() {
+        const loadMoreButton = searchResults.querySelector('.load-more');
+        if (loadMoreButton) {
+            loadMoreButton.addEventListener('click', function() {
+                loadMoreButton.textContent = '加载中...';
+                loadMoreButton.disabled = true;
+                
+                const page = this.getAttribute('data-page');
+                const searchType = this.getAttribute('data-search-type');
+                const keyword = this.getAttribute('data-keyword');
+                
+                const params = new URLSearchParams({
+                    page: page,
+                    type: searchType,
+                    keyword: keyword
+                }).toString();
+                
+                const url = `{{ url_for('search') }}?${params}`;
+                
+                fetch(url, {
+                    method: 'GET'
+                })
+                .then(response => response.text())
+                .then(html => {
+                    // 移除当前的加载更多按钮
+                    const paginationDiv = loadMoreButton.parentElement;
+                    paginationDiv.remove();
+                    
+                    // 创建临时容器来解析HTML
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = html;
+                    
+                    // 提取所有产品卡片
+                    const newResults = tempDiv.querySelectorAll('.product-card');
+                    newResults.forEach(card => {
+                        searchResults.appendChild(card);
+                    });
+                    
+                    // 检查是否有新的加载更多按钮
+                    const newPagination = tempDiv.querySelector('.pagination');
+                    if (newPagination) {
+                        searchResults.appendChild(newPagination);
+                        initLoadMoreButton(); // 为新按钮添加事件监听
+                    }
+                    
+                    // 为新加载的结果初始化收藏按钮
+                    initFavoriteButtons();
+                })
+                .catch(error => {
+                    console.error('加载更多结果失败', error);
+                    loadMoreButton.textContent = '加载更多';
+                    loadMoreButton.disabled = false;
+                });
+            });
+        }
+    }
+    
+    // 初始化收藏按钮功能
+    function initFavoriteButtons() {
+        const favoriteButtons = searchResults.querySelectorAll('.add-to-favorites');
+        favoriteButtons.forEach(button => {
+            // 移除已有的事件监听器，防止重复绑定
+            button.replaceWith(button.cloneNode(true));
+            // 重新获取按钮（因为克隆后引用已变）
+            const newButton = searchResults.querySelector(`[data-product-type="${button.dataset.productType}"][data-product-id="${button.dataset.productId}"]`);
+            
+            if (newButton) {
+                newButton.addEventListener('click', function() {
+                    const productType = this.dataset.productType;
+                    const productId = this.dataset.productId;
+                    addToFavorites(productType, productId, this);
+                });
+            }
+        });
+    }
+    
+    // 添加收藏功能
+    async function addToFavorites(productType, productId, button) {
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            const response = await fetch('/add_to_favorites', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({ product_type: productType, product_id: productId })
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                button.innerHTML = '<span class="icon">❤️</span> 已收藏';
+                button.classList.add('favorited');
+                alert('收藏成功');
+            } else {
+                alert(data.message || '收藏失败，请先登录');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('操作失败，请重试');
+        }
+    }
+
+    // 每日引用数组
+    const travelQuotes = [
+        {
+            text: "旅行是一本打开的书，不旅行的人只读了其中一页。",
+            author: "圣奥古斯丁"
+        },
+        {
+            text: "人生就是一场旅行，在乎的是沿途的风景，在乎的是看风景的心情。",
+            author: "不详"
+        },
+        {
+            text: "行万里路，读万卷书。",
+            author: "古谚语"
+        },
+        {
+            text: "不要问路在何方，路就在脚下。",
+            author: "不详"
+        },
+        {
+            text: "旅行不在于目的地，而在于途中的经历。",
+            author: "不详"
+        },
+        {
+            text: "世界这么大，我想去看看。",
+            author: "不详"
+        },
+        {
+            text: "走遍世界，方知天下之大。",
+            author: "不详"
+        },
+        {
+            text: "生活就像一场旅行，不必在乎目的地，在乎的是沿途的风景以及看风景的心情。",
+            author: "不详"
+        }
+    ];
+
+    // 随机获取一条引用
+    function getRandomQuote() {
+        const randomIndex = Math.floor(Math.random() * travelQuotes.length);
+        return travelQuotes[randomIndex];
+    }
+
+    // 显示每日引用
+    function displayDailyQuote() {
+        const quoteElement = document.getElementById('quote-text');
+        const quote = getRandomQuote();
+        quoteElement.innerHTML = `
+            <p class="quote-content">${quote.text}</p>
+            <footer class="quote-author">—— ${quote.author}</footer>
+        `;
+    }
+
+    // 页面加载时显示引用
+    displayDailyQuote();
+</script>
+{% endblock %}

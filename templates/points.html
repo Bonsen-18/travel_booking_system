@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}我的积分 - Traveler{% endblock %}
+
+{% block content %}
+<div class="points-container">
+    <!-- 积分概览部分 -->
+    <div class="points-overview">
+        <h2 class="section-title">我的积分</h2>
+        <div class="points-card">
+            <div class="current-points">
+                <span class="points-label">当前积分</span>
+                <span class="points-value">{{ current_user.points }}</span>
+            </div>
+            <div class="points-actions">
+                <a href="{{ url_for('points_rules') }}" class="button button-text">积分规则</a>
+            </div>
+        </div>
+    </div>
+
+   </div>
+{% endblock %} 

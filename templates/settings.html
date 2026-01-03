@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}设置 - Traveler{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <div class="settings-sidebar">
+        <nav class="settings-nav">
+            <a href="#appearance" class="nav-item active" data-target="appearance">
+                <i class="fas fa-palette"></i>
+                显示与主题
+            </a>
+            <a href="#security" class="nav-item" data-target="security">
+                <i class="fas fa-shield-alt"></i>
+                账号安全
+            </a>
+      
+            <a href="#danger" class="nav-item danger" data-target="danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                账号管理
+            </a>
+        </nav>
+    </div>
+
+    <div class="settings-content">
+        <!-- 显示与主题 -->
+        <section id="appearance" class="settings-section active">
+            <h2 class="section-title">显示与主题</h2>
+            <div class="settings-group">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h3>夜间模式</h3>
+                        <p>降低亮度，保护眼睛</p>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="dark-mode-toggle" 
+                                   {% if user_settings.dark_mode %}checked{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                        </section>
+
+        <!-- 账号安全 -->
+        <section id="security" class="settings-section">
+            <h2 class="section-title">账号安全</h2>
+            <div class="settings-group">
+                <form id="password-form" class="setting-form">
+                    <div class="form-group">
+                        <label>当前密码</label>
+                        <input type="password" name="current_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>新密码</label>
+                        <input type="password" name="new_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>确认新密码</label>
+                        <input type="password" name="confirm_password" required>
+                    </div>
+                    <button type="submit" class="button button-primary">修改密码</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 偏好设置 -->
+        <section id="preferences" class="settings-section">
+            <h2 class="section-title">偏好设置</h2>
+            <div class="settings-group">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h3>默认搜索类型</h3>
+                        <p>设置首页搜索的默认类型</p>
+                    </div>
+                    <div class="setting-control">
+                        <select id="default-search" class="select-control">
+                            <option value="hotel">酒店</option>
+                            <option value="flight">机票</option>
+                            <option value="attraction">景点</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h3>默认货币</h3>
+                        <p>设置显示价格的货币单位</p>
+                    </div>
+                    <div class="setting-control">
+                        <select id="currency" class="select-control">
+                            <option value="CNY">人民币 (¥)</option>
+                            <option value="USD">美元 ($)</option>
+                            <option value="EUR">欧元 (€)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 隐私设置 -->
+        <section id="privacy" class="settings-section">
+            <h2 class="section-title">隐私设置</h2>
+            <div class="settings-group">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h3>搜索历史</h3>
+                        <p>保存搜索记录以提供更好的推荐</p>
+                    </div>
+                    <div class="setting-control">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="save-history" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h3>收藏夹可见性</h3>
+                        <p>设置收藏夹的访问权限</p>
+                    </div>
+                    <div class="setting-control">
+                        <select id="favorites-privacy" class="select-control">
+                            <option value="private">仅自己可见</option>
+                            <option value="public">所有人可见</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 账号管理 -->
+        <section id="danger" class="settings-section">
+            <h2 class="section-title">账号管理</h2>
+            <div class="settings-group danger-zone">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h3>注销账号</h3>
+                        <p class="text-danger">永久删除您的账号和所有数据，此操作不可撤销</p>
+                    </div>
+                    <div class="setting-control">
+                        <button id="deactivate-account" class="button button-danger">
+                            注销账号
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 设置页面导航 - 只选择设置页面侧边栏的导航项
+    const settingsNavItems = document.querySelectorAll('.settings-nav .nav-item');
+    const sections = document.querySelectorAll('.settings-section');
+
+    settingsNavItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault(); // 现在只会阻止设置页面侧边栏导航的默认行为
+            const target = item.dataset.target;
+            
+            // 更新导航状态
+            settingsNavItems.forEach(nav => nav.classList.remove('active'));
+            item.classList.add('active');
+            
+            // 更新section显示
+            sections.forEach(section => {
+                section.classList.remove('active');
+                if (section.id === target) {
+                    section.classList.add('active');
+                }
+            });
+        });
+    });
+
+    // 处理设置更新
+    async function updateSetting(type, data) {
+        try {
+            const response = await fetch('/settings', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ 
+                    type: type,
+                    data: data 
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('设置更新失败');
+            }
+            
+            return await response.json();
+        } catch (error) {
+            console.error('Error:', error);
+            alert('设置更新失败，请重试');
+            throw error;
+        }
+    }
+
+    // 夜间模式切换
+    document.getElementById('dark-mode-toggle').addEventListener('change', async function() {
+        try {
+            await updateSetting('appearance', { 
+                dark_mode: this.checked 
+            });
+            document.documentElement.setAttribute('data-theme', this.checked ? 'dark' : 'light');
+        } catch (error) {
+            this.checked = !this.checked;
+        }
+    });
+
+    // 密码修改
+    document.getElementById('password-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        
+        const oldPassword = formData.get('current_password');
+        const newPassword = formData.get('new_password');
+        const confirmPassword = formData.get('confirm_password');
+        
+        if (!oldPassword || !newPassword || !confirmPassword) {
+            alert('请填写所有密码字段');
+            return;
+        }
+        
+        if (newPassword !== confirmPassword) {
+            alert('新密码和确认密码不一致');
+            return;
+        }
+        
+        if (newPassword.length < 6) {
+            alert('新密码至少需要6位');
+            return;
+        }
+        
+        try {
+            const result = await updateSetting('change_password', {
+                old_password: oldPassword,
+                new_password: newPassword,
+                confirm_password: confirmPassword
+            });
+            
+            if (result.success) {
+                alert(result.message || '密码修改成功！');
+                this.reset();
+            } else {
+                alert(result.message || '密码修改失败，请重试');
+            }
+        } catch (error) {
+            alert('密码修改失败，请重试');
+            console.error('Error:', error);
+        }
+    });
+
+    // 其他设置更新
+    ['default-search', 'currency', 'font-size', 'favorites-privacy'].forEach(id => {
+        document.getElementById(id).addEventListener('change', async function() {
+            try {
+                await updateSetting('preferences', {
+                    [id]: this.value
+                });
+            } catch (error) {
+                // 重置为原值
+                this.value = this.getAttribute('data-original');
+            }
+        });
+    });
+
+    // 账号注销
+    document.getElementById('deactivate-account').addEventListener('click', async function() {
+        if (confirm('确定要注销账号吗？此操作不可逆！')) {
+            if (prompt('请输入"DELETE"确认注销账号') === 'DELETE') {
+                try {
+                    await updateSetting('deactivate', {});
+                    alert('账号已注销，即将退出...');
+                    window.location.href = '/logout';
+                } catch (error) {
+                    // 错误已在updateSetting中处理
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %} 

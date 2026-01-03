@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script>
+        let darkMode = "{{ 'true' if current_user.is_authenticated and current_user.settings and current_user.settings.dark_mode else 'false' }}";
+        document.documentElement.setAttribute('data-theme', darkMode === 'true' ? 'dark' : 'light');
+    </script>
+    <title>{% block title %}Traveler{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/main.css') }}">
+    <link rel="icon" href="data:,">
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    {% block extra_head %}
+        <!-- 如果是地图相关页面，加载百度地图API -->
+        {% if request.endpoint in ['map', 'view_map', 'baidu_map'] %}
+        <script src="https://api.map.baidu.com/api?v=3.0&ak=O4RNH1by59E5siJV8yxMei3CZ2rqBPlm"></script>
+        {% endif %}
+    {% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="page-wrapper">
+        {% include 'components/_header.html' %}
+
+        <main class="{% block main_class %}{% endblock %}">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- 只在首页显示 footer -->
+        {% if request.endpoint == 'index' %}
+        <footer class="footer">
+            <div class="footer-container">
+                <div class="footer-content">
+                    <div class="footer-logo">
+                        <span class="logo-symbol">✈</span>
+                        <span class="logo-text">Traveler</span>
+                    </div>
+                    <div class="footer-links">
+                        <a href="{{ url_for('about') }}">关于我们</a>
+                        <a href="{{ url_for('help') }}">帮助中心</a>
+                        <a href="{{ url_for('terms') }}">用户协议</a>
+                        <a href="{{ url_for('privacy') }}">隐私政策</a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>© 2024 Traveler</p>
+                </div>
+            </div>
+        </footer>
+        {% endif %}
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

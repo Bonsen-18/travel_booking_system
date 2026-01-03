@@ -1,0 +1,206 @@
+.bookings-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .bookings-container {
+    background-color: var(--color-background-primary-dark);
+    color: var(--color-text-primary);
+}
+
+.page-title {
+    font-size: 24px;
+    margin-bottom: 2rem;
+    color: var(--color-text-primary);
+}
+
+.bookings-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.booking-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .booking-card {
+    background-color: var(--color-background-primary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.booking-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.booking-type {
+    font-weight: 500;
+    color: var(--color-text-primary);
+}
+
+.booking-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.booking-status.待支付 {
+    background: #fff3e0;
+    color: #ff9800;
+}
+
+.booking-status.已支付 {
+    background: #e8f5e9;
+    color: #4caf50;
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .booking-status.待支付 {
+    background: #ffebee;
+    color: #ff9800;
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .booking-status.已支付 {
+    background: #e8f5e9;
+    color: #4caf50;
+}
+
+.booking-content {
+    margin: 1rem 0;
+}
+
+.info-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-label {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .info-label {
+    color: var(--color-text-secondary);
+}
+
+.info-value {
+    font-weight: 500;
+}
+
+.booking-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.price-info {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.price-label {
+    color: var(--color-text-secondary);
+}
+
+.price-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+.button {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.button-primary {
+    background: var(--color-primary);
+    color: white;
+    border: none;
+}
+
+.button-secondary {
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+}
+
+.button-danger {
+    background: #fff2f0;
+    color: #ff4d4f;
+    border: 1px solid #ffccc7;
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .button-primary {
+    background: var(--color-primary);
+    color: white;
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .button-secondary {
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .button-danger {
+    background: #fff2f0;
+    color: #ff4d4f;
+    border: 1px solid #ffccc7;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+}
+
+@media (max-width: 768px) {
+    .booking-footer {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .action-buttons {
+        width: 100%;
+        flex-direction: column;
+    }
+    
+    .button {
+        width: 100%;
+        text-align: center;
+    }
+} 

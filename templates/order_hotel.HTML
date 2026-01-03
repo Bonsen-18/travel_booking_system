@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}预订酒店 - Traveler{% endblock %}
+
+{% block content %}
+<div class="order-container">
+    <h2>预订酒店</h2>
+    
+    <!-- 酒店详情 -->
+    <div class="hotel-details">
+        <div class="hotel-info">
+            <h3>{{ hotel.name }}</h3>
+            <div class="hotel-meta">
+                <span class="rating">
+                    <span class="icon">⭐</span>
+                    {{ hotel.rating }}
+                </span>
+            </div>
+            <p class="description">{{ hotel.description }}</p>
+        </div>
+
+        <div class="room-details">
+            <h4>房间信息</h4>
+            <p><strong>房型：</strong>{{ hotel.room_type }}</p>
+            <p><strong>每晚价格：</strong>￥{{ hotel.price_per_night }}</p>
+        </div>
+    </div>
+
+    <!-- 预订表单 -->
+    <form class="booking-form" id="hotelBookingForm" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <input type="hidden" id="price_per_night" value="{{ hotel.price_per_night }}">
+        {{ form.total_amount }}
+        
+        <div class="form-group">
+            <label>{{ form.check_in_date.label }}</label>
+            {{ form.check_in_date(class="form-control", type="date") }}
+        </div>
+
+        <div class="form-group">
+            <label>{{ form.check_out_date.label }}</label>
+            {{ form.check_out_date(class="form-control", type="date") }}
+        </div>
+
+        <div class="form-group">
+            <label>房间数量</label>
+            <input type="number" id="room_count" name="room_count" 
+                   value="1" min="1" max="5" onchange="updateHotelTotalPrice()" required>
+        </div>
+
+        <div class="form-group">
+            <label>入住人数</label>
+            <input type="number" id="guest_count" name="guest_count" 
+                   value="1" min="1" max="10" required>
+        </div>
+
+        <div class="special-requests">
+            <h4>特殊要求</h4>
+            <div class="request-options">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="requests" value="early_check_in">
+                    提前入住
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" name="requests" value="late_check_out">
+                    延迟退房
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" name="requests" value="high_floor">
+                    高层房间
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" name="requests" value="quiet_room">
+                    安静房间
+                </label>
+            </div>
+        </div>
+
+        <div class="price-summary">
+            <h4>价格明细</h4>
+            <div class="price-details">
+                <div class="price-row">
+                    <span>房费</span>
+                    <span id="room_price">￥{{ hotel.price_per_night }}</span>
+                </div>
+                <div class="price-row">
+                    <span>税费</span>
+                    <span id="tax_fee">￥0</span>
+                </div>
+                <div class="price-row total">
+                    <span>总价</span>
+                    <span id="total_price">￥{{ hotel.price_per_night }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="button button-primary" id="submitBtn" disabled>确认预订</button>
+            <button type="button" class="button button-outline" onclick="history.back()">返回</button>
+        </div>
+    </form>
+
+    <!-- 预订须知 -->
+    <div class="booking-notes">
+        <h4>预订须知</h4>
+        <ul>
+            <li>入住时间下午14:00后，退房时间为中午12:00前</li>
+            <li>请携带有效身份证件办理入住</li>
+            <li>特殊要求视酒店具体情况安排，不能保证满足所有要求</li>
+            <li>订单确认后将发送预订确认邮件</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function updateHotelTotalPrice() {
+        const pricePerNight = parseFloat(document.getElementById('price_per_night').value);
+        const checkInDate = new Date(document.getElementById('check_in_date').value);
+        const checkOutDate = new Date(document.getElementById('check_out_date').value);
+        const roomCount = parseInt(document.getElementById('room_count').value);
+        const submitBtn = document.getElementById('submitBtn');
+
+        if (!isNaN(pricePerNight) && checkInDate && checkOutDate && !isNaN(roomCount)) {
+            if (checkOutDate <= checkInDate) {
+                alert('退房日期必须晚于入住日期');
+                submitBtn.disabled = true;
+                return;
+            }
+
+            const nights = Math.ceil((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24));
+            if (nights > 30) {
+                alert('入住时间不能超过30天');
+                submitBtn.disabled = true;
+                return;
+            }
+
+            const roomPrice = pricePerNight * nights * roomCount;
+            const taxFee = roomPrice * 0.06;
+            const totalPrice = roomPrice + taxFee;
+
+            document.getElementById('room_price').textContent = `￥${roomPrice.toFixed(2)}`;
+            document.getElementById('tax_fee').textContent = `￥${taxFee.toFixed(2)}`;
+            document.getElementById('total_price').textContent = `￥${totalPrice.toFixed(2)}`;
+            document.getElementById('total_amount').value = totalPrice.toFixed(2);
+            
+            submitBtn.disabled = false;
+        } else {
+            submitBtn.disabled = true;
+        }
+    }
+
+    // 日期选择限制和监听器
+    const today = new Date().toISOString().split('T')[0];
+    const checkInInput = document.getElementById('check_in_date');
+    const checkOutInput = document.getElementById('check_out_date');
+    
+    checkInInput.min = today;
+    checkOutInput.min = today;
+
+    [checkInInput, checkOutInput, document.getElementById('room_count')].forEach(input => {
+        input.addEventListener('change', updateHotelTotalPrice);
+    });
+
+    // 表单验证和提交
+    document.getElementById('hotelBookingForm').addEventListener('submit', function(e) {
+        const formData = new FormData(this);
+        
+        if (!formData.get('check_in_date') || !formData.get('check_out_date')) {
+            e.preventDefault();
+            alert('请选择入住和退房日期');
+            return;
+        }
+
+        if (parseInt(formData.get('guest_count')) < 1) {
+            e.preventDefault();
+            alert('请输入有效的入住人数');
+            return;
+        }
+    });
+</script>
+{% endblock %}

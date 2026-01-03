@@ -1,0 +1,383 @@
+.main-header {
+    background: var(--color-background-primary);
+    backdrop-filter: var(--backdrop-blur);
+    box-shadow: var(--shadow-sm);
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    height: 64px;
+    display: flex;
+    align-items: center;
+}
+
+[data-theme="dark"] .main-header {
+    background: var(--color-background-primary-dark);
+    backdrop-filter: var(--backdrop-blur);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.header-container {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 64px;
+}
+
+/* Logo 部分 */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background-color 0.2s;
+}
+
+.logo:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+}
+
+.logo-symbol {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(26, 115, 232, 0.08);
+    border-radius: 8px;
+    font-size: 20px;
+}
+
+.logo-text {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-primary);
+    letter-spacing: -0.5px;
+}
+
+/* 导航部分 */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+}
+
+.main-nav {
+    display: flex;
+    gap: 8px;
+    height: 40px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: 8px;
+    color: var(--color-text-primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    height: 100%;
+}
+
+.nav-item:hover {
+    background-color: var(--color-background-hover);
+}
+
+.nav-item.active {
+    background: rgba(26, 115, 232, 0.1);
+    color: #1a73e8;
+}
+
+.nav-icon {
+    font-size: 18px;
+}
+
+/* 用户菜单部分 */
+.user-menu {
+    position: relative;
+    height: 40px;
+}
+
+.user-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding: 0 8px 0 4px;
+    border-radius: 20px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.user-trigger:hover {
+    border-color: #1a73e8;
+    box-shadow: 0 1px 4px rgba(26, 115, 232, 0.1);
+}
+
+/* 头像样式 */
+.header-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-primary-light, rgba(26, 115, 232, 0.1));
+    color: var(--color-primary, #1a73e8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.header-user__name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.dropdown-icon {
+    color: #6b7280;
+    font-size: 12px;
+    transition: transform 0.2s;
+}
+
+/* 下拉菜单 */
+.dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 220px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    padding: 6px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: all 0.2s;
+    left: 0px; /* 减少左边距，向右移动菜单 */
+}
+
+/* 用户菜单悬停状态 */
+.user-menu:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* 确保在夜间模式下，菜单边框颜色更深 */
+[data-theme="dark"] .dropdown-menu {
+    border: 1px solid rgba(255, 255, 255, 0.1); /* 深色边框 */
+}
+
+/* 确保下拉菜单在非悬停状态下隐藏 */
+.user-menu .dropdown-menu {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .user-menu:hover .dropdown-menu {
+    opacity: 1; /* 确保在悬停时显示 */
+    visibility: visible; /* 确保在悬停时显示 */
+    transform: translateY(0); /* 确保在悬停时显示 */
+}
+
+/* 菜单项 */
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    color: #4b5563;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.menu-item:hover {
+    background: rgba(26, 115, 232, 0.08);
+    color: #1a73e8;
+}
+
+.menu-icon {
+    font-size: 16px;
+}
+
+.menu-divider {
+    height: 1px;
+    background: #f3f4f6;
+    margin: 6px 0;
+}
+
+/* 登录注册按钮 */
+.auth-buttons {
+    display: flex;
+    gap: 12px;
+    height: 40px;
+}
+
+.button-text {
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-primary);
+    background: var(--color-background-primary);
+    border: 1px solid var(--color-primary);
+    transition: all 0.2s ease;
+    height: 40px;
+}
+
+.button-text:hover {
+    background: var(--color-primary);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.2);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .header-container {
+        padding: 0 16px;
+    }
+
+    .header-left {
+        gap: 24px;
+    }
+
+    .nav-item {
+        padding: 0 12px;
+    }
+
+    .nav-item span:not(.nav-icon) {
+        display: none;
+    }
+
+    .header-user__name {
+        display: none;
+    }
+
+    .user-trigger {
+        padding: 4px;
+    }
+
+    .auth-buttons {
+        gap: 8px;
+    }
+
+    .button {
+        padding: 0 16px;
+    }
+}
+
+/* 动画效果 */
+@keyframes dropdownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-menu {
+    animation: dropdownFadeIn 0.2s ease-out;
+}
+
+/* 活跃状态 */
+.user-menu.active .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.user-menu.active .user-trigger {
+    border-color: #1a73e8;
+    box-shadow: 0 1px 4px rgba(26, 115, 232, 0.1);
+}
+
+.user-menu.active .dropdown-icon {
+    transform: rotate(180deg);
+}
+[data-theme="dark"] .nav-item {
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .nav-item:hover {
+    background-color: var(--color-background-hover);
+}
+
+[data-theme="dark"] .user-trigger {
+    background: var(--color-dropdown-background);
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .header-avatar {
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .button-text {
+    background: var(--color-background-primary);
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+}
+
+[data-theme="dark"] .button-text:hover {
+    background: var(--color-primary);
+    color: white;
+}
+
+/* 夜间模式下的用户区域和下拉菜单 */
+[data-theme="dark"] .user-menu.active .user-trigger {
+    background: var(--color-background-tertiary);
+    border-color: var(--color-primary);
+}
+
+[data-theme="dark"] .header-avatar {
+    background: var(--color-background-tertiary);
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .header-user__name {
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .dropdown-menu {
+    background: var(--color-background-tertiary);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .menu-item {
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .menu-item:hover {
+    background: var(--color-background-hover);
+    color: var(--color-primary);
+}
+
+[data-theme="dark"] .menu-divider {
+    background: var(--color-border);
+}

@@ -1,0 +1,186 @@
+{% extends "admin/base.html" %}
+
+{% block title %}航班管理 - 管理系统{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="card-title">航班管理</h2>
+            <a href="{{ url_for('add_flight') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> 添加新航班
+            </a>
+        </div>
+        
+        <div class="card-body">
+            <!-- 搜索框 -->
+            <form class="mb-4" method="GET" action="{{ url_for('admin_flights') }}">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="搜索航班号、航空公司或城市..." 
+                           name="search" value="{{ search }}">
+                    <button class="btn btn-primary" type="submit">搜索</button>
+                    {% if search %}
+                    <a href="{{ url_for('admin_flights') }}" class="btn btn-secondary">清除</a>
+                    {% endif %}
+                </div>
+            </form>
+            
+            <!-- 航班列表 -->
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>航班号</th>
+                            <th>航空公司</th>
+                            <th>路线</th>
+                            <th>起飞时间</th>
+                            <th>到达时间</th>
+                            <th>价格</th>
+                            <th>可用座位</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for flight in flights.items %}
+                        <tr>
+                            <td>{{ flight.flight_id }}</td>
+                            <td>{{ flight.flight_number }}</td>
+                            <td>{{ flight.airline }}</td>
+                            <td>{{ flight.departure_city }} → {{ flight.arrival_city }}</td>
+                            <td>{{ flight.departure_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ flight.arrival_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>￥{{ "%.2f"|format(flight.price) }}</td>
+                            <td>{{ flight.available_seats }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('edit_flight', flight_id=flight.flight_id) }}" 
+                                       class="btn btn-primary">编辑</a>
+                                    <button type="button" class="btn btn-danger delete-flight"
+                                            data-id="{{ flight.flight_id }}" data-number="{{ flight.flight_number }}">删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-4">暂无航班数据</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            {% if flights.pages > 1 %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if flights.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin_flights', page=flights.prev_num, search=search) }}">
+                            <span aria-hidden="true">&laquo;</span> 上一页
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link"><span aria-hidden="true">&laquo;</span> 上一页</span>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in range(1, flights.pages + 1) %}
+                    {% if page_num != flights.page and page_num > flights.page - 3 and page_num < flights.page + 3 %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin_flights', page=page_num, search=search) }}">
+                            {{ page_num }}
+                        </a>
+                    </li>
+                    {% elif page_num == flights.page %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if flights.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin_flights', page=flights.next_num, search=search) }}">
+                            下一页 <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">下一页 <span aria-hidden="true">&raquo;</span></span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 确认删除模态框 -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">确认删除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                您确定要删除航班 <span id="flight-number" class="fw-bold"></span> 吗？此操作不可撤销。
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">确认删除</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 删除航班
+        let flightIdToDelete = null;
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        
+        // 点击删除按钮时弹出确认框
+        document.querySelectorAll('.delete-flight').forEach(button => {
+            button.addEventListener('click', function() {
+                flightIdToDelete = this.dataset.id;
+                document.getElementById('flight-number').textContent = this.dataset.number;
+                deleteModal.show();
+            });
+        });
+        
+        // 确认删除
+        document.getElementById('confirmDelete').addEventListener('click', function() {
+            if (flightIdToDelete) {
+                fetch(`/admin/delete_flight/${flightIdToDelete}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token() }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // 删除成功后刷新页面
+                        deleteModal.hide();
+                        alert('航班删除成功');
+                        window.location.reload();
+                    } else {
+                        alert('删除失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('删除请求失败，请重试');
+                });
+            }
+        });
+    });
+</script>
+{% endblock %} 

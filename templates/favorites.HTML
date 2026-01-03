@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}我的收藏 - Traveler{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='styles/pages/favorites.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="favorites-container">
+    <div class="page-header">
+        <h2 class="page-title">我的收藏</h2>
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-type="all">全部</button>
+            <button class="filter-tab" data-type="酒店">酒店</button>
+            <button class="filter-tab" data-type="航班">航班</button>
+            <button class="filter-tab" data-type="景点">景点</button>
+        </div>
+    </div>
+
+    <div class="favorites-grid">
+        {% for item in favorites %}
+            {% if item.type == '航班' %}
+            <div class="favorite-card" data-type="{{ item.type }}">
+                <button class="remove-favorite" data-id="{{ item.id }}">
+                    <span class="icon">❌</span>
+                </button>
+                <div class="favorite-content">
+                    <h3 class="favorite-title">{{ item.name }}</h3>
+                    <p class="favorite-info">
+                        {{ item.flight_info.departure_city }} → {{ item.flight_info.arrival_city }}<br>
+                        起飞：{{ item.flight_info.departure_time }}<br>
+                        到达：{{ item.flight_info.arrival_time }}<br>
+                        航司：{{ item.flight_info.airline }}<br>
+                        时长：{{ item.flight_info.duration }}
+                    </p>
+                    <div class="favorite-footer">
+                        <span class="favorite-price">￥{{ item.price }}</span>
+                        <a href="{{ item.detail_url }}" class="button button-primary">立即预订</a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- 酒店和景点的通用卡片样式 -->
+            <div class="favorite-card" data-type="{{ item.type }}">
+                <div class="favorite-image">
+                    <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                    <button class="remove-favorite" data-id="{{ item.id }}">
+                        <span class="icon">❌</span>
+                    </button>
+                </div>
+                
+                <div class="favorite-content">
+                    <h3 class="favorite-title">{{ item.name }}</h3>
+                    <p class="favorite-info">{{ item.description }}</p>
+                    
+                    <div class="favorite-footer">
+                        <span class="favorite-price">￥{{ item.price }}</span>
+                        <a href="{{ item.detail_url }}" class="button button-primary">立即预订</a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 标签筛选
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // 更新标签状态
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                const type = tab.dataset.type;
+                const cards = document.querySelectorAll('.favorite-card');
+                
+                // 调试信息
+                console.log('筛选类型:', type);
+                cards.forEach(card => {
+                    console.log('卡片类型:', card.dataset.type);
+                });
+                
+                // 筛选显示
+                cards.forEach(card => {
+                    if (type === 'all' || card.dataset.type === type) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // 移除收藏的处理
+        document.querySelectorAll('.remove-favorite').forEach(button => {
+            button.addEventListener('click', async (e) => {
+                e.preventDefault();
+                if (confirm('确定要取消收藏吗？')) {
+                    const id = button.dataset.id;
+                    try {
+                        const response = await fetch(`/api/favorites/${id}`, {
+                            method: 'DELETE',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': '{{ csrf_token() }}'
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            const card = button.closest('.favorite-card');
+                            card.style.opacity = '0';
+                            setTimeout(() => card.remove(), 300);
+                        } else {
+                            const data = await response.json();
+                            alert(data.error || '取消收藏失败，请重试');
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        alert('操作失败，请检查网络连接');
+                    }
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
+

@@ -1,0 +1,95 @@
+/* 基础按钮样式 */
+.button-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    background: var(--color-primary);
+    color: var(--color-background-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-duration);
+    text-align: center;
+    white-space: nowrap;
+    min-width: 120px;
+}
+
+/* 鼠标悬停效果 */
+.button-primary:hover {
+    background: var(--color-primary-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+/* 按钮尺寸变体 */
+.button-primary.button-large {
+    padding: var(--spacing-md) var(--spacing-xl);
+    font-size: var(--font-size-lg);
+    min-width: 160px;
+}
+
+.button-primary.button-small {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: var(--font-size-sm);
+    min-width: 100px;
+}
+
+/* 按钮状态 */
+.button-primary:disabled {
+    background: var(--color-disabled);
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* 次要按钮 */
+.button-secondary {
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+}
+
+.button-secondary:hover {
+    background: var(--color-background-hover);
+    border-color: var(--color-primary);
+}
+
+/* 收藏按钮样式 */
+.favorite-form {
+    display: inline-block;
+}
+
+.favorite-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.favorite-btn:hover {
+    background: var(--color-background-light);
+}
+
+.favorite-btn .heart-icon {
+    color: var(--color-gray);
+    font-size: 1.2em;
+}
+
+.favorite-btn.active .heart-icon {
+    color: var(--color-danger);
+}
+
+.favorite-btn .btn-text {
+    color: var(--color-text-secondary);
+}
+
+.favorite-btn.active .btn-text {
+    color: var(--color-danger);
+} 

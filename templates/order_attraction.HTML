@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}预订景点门票 - Traveler{% endblock %}
+
+{% block content %}
+<div class="order-container">
+    <h2>预订景点门票</h2>
+    
+    <!-- 景点详情 -->
+    <div class="attraction-details">
+        <div class="attraction-info">
+            <h3>{{ attraction.name }}</h3>
+            <div class="attraction-meta">
+                {% if attraction.categories_display %}
+                <span class="categories">
+                    <span class="icon">🏷️</span>
+                    {{ attraction.categories_display }}
+                </span>
+                {% endif %}
+                <span class="location">
+                    <span class="icon">📍</span>
+                    {{ attraction.description }}
+                </span>
+                <span class="rating">
+                    <span class="icon">⭐</span>
+                    {{ attraction.rating }}
+                </span>
+            </div>
+            <p class="description">{{ attraction.description }}</p>
+        </div>
+
+        <div class="ticket-details">
+            <h4>门票信息</h4>
+            <p><strong>单价：</strong>￥{{ "%.2f"|format(attraction.ticket_price) }}</p>
+            <p><strong>开放时间：</strong>{{ attraction.formatted_opening_hours|safe }}</p>
+        </div>
+    </div>
+
+    <!-- 预订表单 -->
+    <form class="booking-form" id="attractionBookingForm" method="POST">
+        {{ form.csrf_token }}
+        <input type="hidden" id="price_per_ticket" value="{{ attraction.ticket_price }}">
+        {{ form.total_amount }}
+        
+        <div class="form-group">
+            <label>{{ form.visit_date.label }}</label>
+            {{ form.visit_date(class="form-control", type="date") }}
+        </div>
+
+        <div class="form-group">
+            <label>{{ form.ticket_count.label }}</label>
+            {{ form.ticket_count(class="form-control", value="1", min="1", max="10") }}
+        </div>
+
+        <div class="special-requests">
+            <h4>特殊需求</h4>
+            <div class="request-options">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="requests" value="guide_service">
+                    导游服务
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" name="requests" value="wheelchair">
+                    轮椅服务
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" name="requests" value="parking">
+                    停车服务
+                </label>
+            </div>
+        </div>
+
+        <div class="price-summary">
+            <h4>价格明细</h4>
+            <div class="price-details">
+                <div class="price-row">
+                    <span>门票费用</span>
+                    <span id="ticket_price">￥{{ "%.2f"|format(attraction.ticket_price) }}</span>
+                </div>
+                <div class="price-row">
+                    <span>服务费</span>
+                    <span id="service_fee">￥0.00</span>
+                </div>
+                <div class="price-row total">
+                    <span>总价</span>
+                    <span id="total_price">￥{{ "%.2f"|format(attraction.ticket_price) }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="button button-primary" id="submitBtn" disabled>确认预订</button>
+            <button type="button" class="button button-outline" onclick="history.back()">返回</button>
+        </div>
+    </form>
+
+    <!-- 预订须知 -->
+    <div class="booking-notes">
+        <h4>预订须知</h4>
+        <ul>
+            <li>门票当天有效，请在有效期内使用</li>
+            <li>请携带有效身份证件入园</li>
+            <li>特殊天气可能会影响部分项目开放情况</li>
+            <li>订单确认后将发送电子门票到邮箱</li>
+            <li>可提前预订3个月内的门票</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function updateAttractionTotalPrice() {
+        const pricePerTicket = parseFloat(document.getElementById('price_per_ticket').value);
+        const ticketCount = parseInt(document.getElementById('ticket_count').value);
+        const visitDate = new Date(document.getElementById('visit_date').value);
+        const submitBtn = document.getElementById('submitBtn');
+        
+        if (!isNaN(pricePerTicket) && !isNaN(ticketCount) && visitDate) {
+            if (ticketCount < 1 || ticketCount > 10) {
+                alert('门票数量必须在1-10张之间');
+                submitBtn.disabled = true;
+                return;
+            }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const maxDate = new Date();
+            maxDate.setMonth(maxDate.getMonth() + 3);
+            maxDate.setHours(23, 59, 59, 999);
+            
+            if (visitDate < today || visitDate > maxDate) {
+                alert('请选择有效的参观日期（今天到3个月内）');
+                submitBtn.disabled = true;
+                return;
+            }
+
+            const ticketPrice = pricePerTicket * ticketCount;
+            const serviceFee = ticketPrice * 0.06;
+            const totalPrice = ticketPrice + serviceFee;
+
+            document.getElementById('ticket_price').textContent = `￥${ticketPrice.toFixed(2)}`;
+            document.getElementById('service_fee').textContent = `￥${serviceFee.toFixed(2)}`;
+            document.getElementById('total_price').textContent = `￥${totalPrice.toFixed(2)}`;
+            document.getElementById('total_amount').value = totalPrice.toFixed(2);
+            
+            submitBtn.disabled = false;
+        } else {
+            submitBtn.disabled = true;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const visitDateInput = document.getElementById('visit_date');
+        const today = new Date().toISOString().split('T')[0];
+        const maxDate = new Date();
+        maxDate.setMonth(maxDate.getMonth() + 3);
+        
+        visitDateInput.min = today;
+        visitDateInput.max = maxDate.toISOString().split('T')[0];
+        visitDateInput.value = today;
+
+        ['visit_date', 'ticket_count'].forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.addEventListener('change', updateAttractionTotalPrice);
+            }
+        });
+
+        updateAttractionTotalPrice();
+    });
+</script>
+{% endblock %}

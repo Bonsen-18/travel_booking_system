@@ -1,0 +1,178 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="card-title">酒店管理</h2>
+
+        </div>
+        
+        <div class="card-body">
+            <!-- 搜索框 -->
+            <form class="mb-4" method="GET" action="{{ url_for('admin_hotels') }}">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="搜索酒店名称或位置..." 
+                           name="search" value="{{ search }}">
+                    <button class="btn btn-primary" type="submit">搜索</button>
+                    {% if search %}
+                    <a href="{{ url_for('admin_hotels') }}" class="btn btn-secondary">清除</a>
+                    {% endif %}
+                </div>
+            </form>
+            
+            <!-- 酒店列表 -->
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>名称</th>
+                            <th>位置</th>
+                            <th>每晚价格</th>
+                            <th>图片数量</th>
+                            <th>评分</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hotel in hotels.items %}
+                        <tr>
+                            <td>{{ hotel.hotel_id }}</td>
+                            <td>{{ hotel.name }}</td>
+                            <td>{{ hotel.location }}</td>
+                            <td>￥{{ "%.2f"|format(hotel.price_per_night) }}</td>
+                            <td>{{ hotel.images|length if hotel.images else 0 }}</td>
+                            <td>{{ "%.1f"|format(hotel.rating) if hotel.rating else "暂无" }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('edit_hotel', hotel_id=hotel.hotel_id) }}" 
+                                       class="btn btn-primary">编辑</a>
+                                    <button type="button" class="btn btn-danger delete-hotel"
+                                            data-id="{{ hotel.hotel_id }}" data-name="{{ hotel.name }}">删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">暂无酒店数据</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            {% if hotels.pages > 1 %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if hotels.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin_hotels', page=hotels.prev_num, search=search) }}">
+                            <span aria-hidden="true">&laquo;</span> 上一页
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link"><span aria-hidden="true">&laquo;</span> 上一页</span>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in range(1, hotels.pages + 1) %}
+                    {% if page_num != hotels.page and page_num > hotels.page - 3 and page_num < hotels.page + 3 %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin_hotels', page=page_num, search=search) }}">
+                            {{ page_num }}
+                        </a>
+                    </li>
+                    {% elif page_num == hotels.page %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if hotels.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin_hotels', page=hotels.next_num, search=search) }}">
+                            下一页 <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">下一页 <span aria-hidden="true">&raquo;</span></span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 确认删除模态框 -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">确认删除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                您确定要删除酒店 <span id="hotel-name" class="fw-bold"></span> 吗？此操作不可撤销。
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">确认删除</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 删除酒店
+        let hotelIdToDelete = null;
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        
+        // 点击删除按钮时弹出确认框
+        document.querySelectorAll('.delete-hotel').forEach(button => {
+            button.addEventListener('click', function() {
+                hotelIdToDelete = this.dataset.id;
+                document.getElementById('hotel-name').textContent = this.dataset.name;
+                deleteModal.show();
+            });
+        });
+        
+        // 确认删除
+        document.getElementById('confirmDelete').addEventListener('click', function() {
+            if (hotelIdToDelete) {
+                fetch(`/admin/delete_hotel/${hotelIdToDelete}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token() }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // 删除成功后刷新页面
+                        deleteModal.hide();
+                        alert('酒店删除成功');
+                        window.location.reload();
+                    } else {
+                        alert('删除失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('删除请求失败，请重试');
+                });
+            }
+        });
+    });
+</script>
+{% endblock %} 

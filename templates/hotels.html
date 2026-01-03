@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}酒店列表 - Traveler{% endblock %}
+
+{% block content %}
+<div class="product-container">
+    <!-- 搜索过滤区 -->
+    <div class="search-filters">
+        <form class="search-form" method="GET" action="{{ url_for('hotels') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <input type="text" id="keyword" name="keyword" placeholder="搜索酒店名称或地点" 
+                       value="{{ request.args.get('keyword', '') }}" class="search-input">
+            </div>
+            <div class="form-group">
+                <input type="date" id="check_in" name="check_in" placeholder="入住日期" 
+                       value="{{ request.args.get('check_in', '') }}" class="date-input">
+            </div>
+            <div class="form-group">
+                <input type="number" id="duration" name="duration" placeholder="入住天数" 
+                       min="1" max="90" value="{{ request.args.get('duration', '') }}" 
+                       class="number-input" title="请输入1-90之间的数字">
+            </div>
+            <div class="form-group">
+                <select name="price_range" id="price_range" class="select-input">
+                    <option value="">价格范围</option>
+                    <option value="0-300" {% if request.args.get('price_range') == '0-300' %}selected{% endif %}>
+                        ¥300以下/晚
+                    </option>
+                    <option value="300-500" {% if request.args.get('price_range') == '300-500' %}selected{% endif %}>
+                        ¥300-500/晚
+                    </option>
+                    <option value="500-1000" {% if request.args.get('price_range') == '500-1000' %}selected{% endif %}>
+                        ¥500-1000/晚
+                    </option>
+                    <option value="1000+" {% if request.args.get('price_range') == '1000+' %}selected{% endif %}>
+                        ¥1000以上/晚
+                    </option>
+                </select>
+            </div>
+            <div class="form-group">
+                <button type="submit" id="search-button" class="search-button">搜索</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 酒店列表 -->
+    <div class="product-list">
+        {% for hotel in hotels.items %}
+        <div class="product-card hotel-card">
+            <div class="product-image">
+                <img src="{{ url_for('static', filename=hotel.images[0]) if hotel.images else 'images/default_hotel.jpg' }}" 
+                     alt="{{ hotel.name }}">
+            </div>
+            <div class="product-info">
+                <h3 class="product-title">{{ hotel.name }}</h3>
+                <div class="product-meta">
+                    {% if hotel.rating %}
+                    <span class="rating">
+                        <span class="icon">⭐</span>
+                        {{ "%.1f"|format(hotel.rating) }}分
+                    </span>
+                    {% endif %}
+                    <span class="location">
+                        <span class="icon">📍</span>
+                        {{ hotel.description }}
+                    </span>
+                </div>
+
+                <!-- 显示设施信息 -->
+                {% if hotel.amenities %}
+                <div class="tags-container">
+                    {% if hotel.amenities is mapping %}
+                        {% for key, amenity in hotel.amenities.items() %}
+                        <span class="tag">
+                            <span class="icon">{{ amenity.icon if amenity is mapping else '✓' }}</span>
+                            {{ amenity.name if amenity is mapping else amenity }}
+                        </span>
+                        {% endfor %}
+                    {% elif hotel.amenities is iterable and hotel.amenities is not string %}
+                        {% for amenity in hotel.amenities %}
+                        <span class="tag">
+                            <span class="icon">✓</span>
+                            {{ amenity }}
+                        </span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- 显示房型和政策信息 -->
+                {% if hotel.room_type %}
+                <div class="room-info">
+                    <span class="room-type">{{ hotel.room_type }}</span>
+                </div>
+                {% endif %}
+
+                <div class="product-actions">
+                    <div class="price-section">
+                        <span class="price-label">每晚价格</span>
+                        <span class="price-amount">￥{{ "%.0f"|format(hotel.price_per_night) }}</span>
+                    </div>
+                    
+                    <!-- 将所有按钮放在 action-buttons 容器中 -->
+                    <div class="action-buttons">
+                        <a href="{{ url_for('order_hotel', hotel_id=hotel.hotel_id) }}" 
+                           class="button button-primary">立即预订</a>
+                        <button class="button button-outline add-to-favorites" 
+                                data-product-type="hotel" data-product-id="{{ hotel.hotel_id }}">
+                            <span class="icon">❤️</span> 收藏
+                        </button>
+                        <a href="{{ url_for('view_comments', product_type='hotel', product_id=hotel.hotel_id) }}" 
+                           class="button button-outline">
+                            <span class="icon">💬</span> 查看评论
+                        </a>
+                        <a href="{{ url_for('view_map', type='hotel', id=hotel.hotel_id) }}" 
+                           class="button button-outline">
+                            <span class="icon">🗺️</span> 查看位置
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="no-results">
+            <p>暂无符合条件的酒店</p>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- 分页 -->
+    {% if hotels.pages > 1 %}
+    <div class="pagination">
+        {% set args = request.args.copy() %}
+        {% if args.get('page') %}{% set _ = args.pop('page') %}{% endif %}
+
+        {% if hotels.has_prev %}
+        <a href="{{ url_for('hotels', page=hotels.prev_num, **args) }}" 
+           class="page-link">&laquo; 上一页</a>
+        {% else %}
+        <span class="page-item disabled">&laquo; 上一页</span>
+        {% endif %}
+        
+        {% for page_num in hotels.iter_pages() %}
+            {% if page_num %}
+                {% if page_num != hotels.page %}
+                <a href="{{ url_for('hotels', page=page_num, **args) }}" 
+                   class="page-link">{{ page_num }}</a>
+                {% else %}
+                <span class="current-page">{{ page_num }}</span>
+                {% endif %}
+            {% else %}
+                <span class="ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+        
+        {% if hotels.has_next %}
+        <a href="{{ url_for('hotels', page=hotels.next_num, **args) }}" 
+           class="page-link">下一页 &raquo;</a>
+        {% else %}
+        <span class="page-item disabled">下一页 &raquo;</span>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/favorites.js') }}"></script>
+{% endblock %}

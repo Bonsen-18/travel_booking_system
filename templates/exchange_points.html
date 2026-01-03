@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}积分兑换 - Traveler{% endblock %}
+
+{% block content %}
+<div class="exchange-container">
+    <div class="exchange-header">
+        <h2 class="section-title">积分兑换</h2>
+        <div class="points-balance">
+            <span class="balance-label">当前积分：</span>
+            <span class="balance-value">{{ current_user.points }}</span>
+        </div>
+    </div>
+
+    <div class="exchange-grid">
+        {% for item in exchange_items %}
+        <div class="exchange-item">
+            <div class="item-image">
+                <img src="{{ url_for('static', filename='images/' + item.image) }}" alt="{{ item.name }}">
+            </div>
+            <div class="item-info">
+                <h3 class="item-name">{{ item.name }}</h3>
+                <p class="item-description">{{ item.description }}</p>
+                <div class="item-meta">
+                    <span class="item-points">{{ item.points }} 积分</span>
+                    <span class="item-stock">库存: {{ item.stock }}</span>
+                </div>
+                <button class="exchange-button {% if current_user.points < item.points or item.stock <= 0 %}disabled{% endif %}"
+                        data-item-id="{{ item.id }}"
+                        {% if current_user.points < item.points or item.stock <= 0 %}disabled{% endif %}>
+                    {% if current_user.points < item.points %}
+                        积分不足
+                    {% elif item.stock <= 0 %}
+                        库存不足
+                    {% else %}
+                        立即兑换
+                    {% endif %}
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.exchange-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.exchange-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.points-balance {
+    background: var(--bg-white);
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+}
+
+.balance-label {
+    color: var(--text-secondary);
+}
+
+.balance-value {
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.exchange-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.exchange-item {
+    background: var(--bg-white);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease;
+}
+
+.exchange-item:hover {
+    transform: translateY(-2px);
+}
+
+.item-image {
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+}
+
+.item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.item-info {
+    padding: 1rem;
+}
+
+.item-name {
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+}
+
+.item-description {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0 0 1rem 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.item-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.item-points {
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.item-stock {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.exchange-button {
+    width: 100%;
+    padding: 0.75rem;
+    border: none;
+    border-radius: var(--border-radius);
+    background: var(--primary-color);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.exchange-button:hover:not(.disabled) {
+    background: var(--primary-color-dark);
+}
+
+.exchange-button.disabled {
+    background: var(--bg-light);
+    color: var(--text-secondary);
+    cursor: not-allowed;
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .exchange-item {
+    background: var(--color-card-background);
+}
+
+[data-theme="dark"] .points-balance {
+    background: var(--color-card-background);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const exchangeButtons = document.querySelectorAll('.exchange-button:not(.disabled)');
+    
+    exchangeButtons.forEach(button => {
+        button.addEventListener('click', async function() {
+            const itemId = this.dataset.itemId;
+            
+            if (confirm('确定要兑换该商品吗？')) {
+                try {
+                    const response = await fetch(`/points/exchange/${itemId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token() }}'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        alert('兑换成功！');
+                        window.location.reload();
+                    } else {
+                        const data = await response.json();
+                        alert(data.message || '兑换失败，请重试');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('兑换失败，请重试');
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %} 

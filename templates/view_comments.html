@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}用户评价 - Traveler{% endblock %}
+
+{% block content %}
+<div class="comments-container">
+    <div class="comments-header">
+        <h2>用户评价</h2>
+        <div class="rating-summary">
+            <div class="overall-rating">
+                <span class="rating-score">{{ average_rating }}</span>
+                <div class="rating-stars">
+                    {% for i in range(5) %}
+                        {% if i < average_rating|int %}
+                            <span class="star filled">★</span>
+                        {% else %}
+                            <span class="star">☆</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <span class="total-reviews">{{ total_reviews }}条评价</span>
+            </div>
+            
+            <div class="rating-distribution">
+                {% for rating in rating_distribution %}
+                <div class="rating-bar">
+                    <span class="star-level">{{ rating.stars }}星</span>
+                    <div class="progress-bar">
+                        <div class="progress" data-width="{{ rating.percentage|default(0) }}"></div>
+                    </div>
+                    <span class="percentage">{{ rating.percentage|default(0) }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 评论筛选 -->
+    <div class="comments-filters">
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">全部评价</button>
+            <button class="filter-tab" data-filter="positive">好评</button>
+            <button class="filter-tab" data-filter="neutral">中评</button>
+            <button class="filter-tab" data-filter="negative">差评</button>
+        </div>
+        <div class="filter-tags">
+            <label class="tag-checkbox">
+                <input type="checkbox" value="has_image">
+                <span>有图片</span>
+            </label>
+            <label class="tag-checkbox">
+                <input type="checkbox" value="has_video">
+                <span>有视频</span>
+            </label>
+            <select class="sort-select">
+                <option value="newest">最新</option>
+                <option value="rating_high">评分从高到低</option>
+                <option value="rating_low">评分从低到高</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 评论列表 -->
+    <div class="comments-list">
+        {% for comment in comments %}
+        <div class="comment-card" data-rating="{{ comment.rating }}">
+            <div class="comment-header">
+                <div class="user-info">
+                    <img src="{{ comment.user_avatar }}" alt="{{ comment.username }}" class="user-avatar">
+                    <div class="user-meta">
+                        <span class="username">{{ comment.username }}</span>
+                        <div class="rating-stars">
+                            {% for i in range(5) %}
+                                {% if i < comment.rating %}
+                                    <span class="star filled">★</span>
+                                {% else %}
+                                    <span class="star">☆</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <span class="comment-date">{{ comment.create_time }}</span>
+            </div>
+            
+            <div class="comment-content">
+                <p class="comment-text">{{ comment.content }}</p>
+                
+                {% if comment.images %}
+                <div class="comment-images">
+                    {% for image in comment.images %}
+                    <div class="image-item">
+                        <img src="{{ image }}" alt="评论图片" onclick="showImagePreview(this.src)">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% if comment.video_url %}
+                <div class="comment-video">
+                    <video controls>
+                        <source src="{{ comment.video_url }}" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                    </video>
+                </div>
+                {% endif %}
+            </div>
+            
+            {% if comment.reply %}
+            <div class="merchant-reply">
+                <span class="reply-label">商家回复：</span>
+                <p class="reply-content">{{ comment.reply }}</p>
+                <span class="reply-date">{{ comment.reply_time }}</span>
+            </div>
+            {% endif %}
+            
+            <div class="comment-footer">
+                <button class="like-button {% if comment.liked %}liked{% endif %}" 
+                        onclick="toggleLike(this, '{{ comment.id }}')">
+                    <span class="icon">👍</span>
+                    <span class="count">{{ comment.likes }}</span>
+                </button>
+                <button class="reply-button" onclick="showReplyForm('{{ comment.id }}')">
+                    <span class="icon">💬</span>
+                    回复
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 分页 -->
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="?page={{ page - 1 }}" class="page-link">上一页</a>
+        {% endif %}
+        
+        {% for p in range(1, total_pages + 1) %}
+        <a href="?page={{ p }}" class="page-link {% if p == page %}active{% endif %}">{{ p }}</a>
+        {% endfor %}
+        
+        {% if page < total_pages %}
+        <a href="?page={{ page + 1 }}" class="page-link">下一页</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 图片预览模态框 -->
+<div id="imagePreview" class="modal">
+    <span class="close-modal">&times;</span>
+    <img id="previewImage" src="" alt="预览图片">
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 评论筛选
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            // 更新标签状态
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            
+            // 筛选评论
+            const filter = tab.dataset.filter;
+            filterComments(filter);
+        });
+    });
+
+    function filterComments(filter) {
+        const comments = document.querySelectorAll('.comment-card');
+        comments.forEach(comment => {
+            const rating = parseInt(comment.dataset.rating);
+            switch(filter) {
+                case 'all':
+                    comment.style.display = 'block';
+                    break;
+                case 'positive':
+                    comment.style.display = rating >= 4 ? 'block' : 'none';
+                    break;
+                case 'neutral':
+                    comment.style.display = rating === 3 ? 'block' : 'none';
+                    break;
+                case 'negative':
+                    comment.style.display = rating <= 2 ? 'block' : 'none';
+                    break;
+            }
+        });
+    }
+
+    // 图片预览
+    function showImagePreview(src) {
+        const modal = document.getElementById('imagePreview');
+        const previewImage = document.getElementById('previewImage');
+        previewImage.src = src;
+        modal.style.display = 'flex';
+    }
+
+    document.querySelector('.close-modal').addEventListener('click', () => {
+        document.getElementById('imagePreview').style.display = 'none';
+    });
+
+    // 点赞功能
+    async function toggleLike(button, commentId) {
+        try {
+            const response = await fetch(`/api/comments/${commentId}/like`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                }
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                button.classList.toggle('liked');
+                button.querySelector('.count').textContent = data.likes;
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('操作失败，请重试');
+        }
+    }
+
+    // 回复功能
+    function showReplyForm(commentId) {
+        // 实现回复表单的显示逻辑
+    }
+
+    // 排序功能
+    document.querySelector('.sort-select').addEventListener('change', function() {
+        const sortBy = this.value;
+        // 实现评论排序逻辑
+    });
+
+    // 设置进度条宽度
+    document.querySelectorAll('.progress').forEach(progress => {
+        const width = progress.dataset.width;
+        progress.style.width = `${width}%`;
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}积分规则 - Traveler{% endblock %}
+
+{% block content %}
+<div class="points-rules-container">
+    <h2 class="section-title">积分规则说明</h2>
+    
+    <div class="rules-section">
+        <h3>获取积分</h3>
+        <div class="rule-list">
+            <div class="rule-item">
+                <div class="rule-icon">💰</div>
+                <div class="rule-content">
+                    <h4>消费奖励</h4>
+                    <p>每消费1元获得1积分</p>
+                </div>
+            </div>
+
+            <div class="rule-item">
+                <div class="rule-icon">🎁</div>
+                <div class="rule-content">
+                    <h4>活动奖励</h4>
+                    <p>参与平台活动可获得额外积分</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rules-section">
+        <h3>积分使用</h3>
+        <div class="rule-list">
+            <div class="rule-item">
+                <div class="rule-icon">🛍️</div>
+                <div class="rule-content">
+
+                    <h4>订单抵扣</h4>
+                    <p>100积分可抵扣1元订单金额</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rules-section">
+        <h3>注意事项</h3>
+        <ul class="notice-list">
+            <li>积分有效期为12个月，请在有效期内使用</li>
+            <li>积分不可转让，不可兑换现金</li>
+            <li>部分商品可能限制使用积分兑换</li>
+            <li>平台保留对积分规则的解释权和修改权</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+.points-rules-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 2rem;
+    color: var(--text-primary);
+}
+
+.rules-section {
+    margin-bottom: 2rem;
+}
+
+.rules-section h3 {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+}
+
+.rule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.rule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--bg-white);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+}
+
+.rule-icon {
+    font-size: 1.5rem;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-light);
+    border-radius: 50%;
+}
+
+.rule-content h4 {
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+.rule-content p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.notice-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.notice-list li {
+    position: relative;
+    padding-left: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.notice-list li:before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--primary-color);
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .rule-item {
+    background: var(--color-card-background);
+}
+
+[data-theme="dark"] .rule-icon {
+    background: var(--color-background-secondary);
+}
+</style>
+{% endblock %} 

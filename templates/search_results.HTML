@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}搜索结果 - Traveler{% endblock %}
+
+{% block content %}
+<main class="search-results-page">
+    <div class="search-results-container">
+        <div class="results-header">
+            <h2>搜索结果</h2>
+        </div>
+
+        {% if flight_results %}
+        <section class="results-section">
+            <h3>航班信息</h3>
+            <div id="flight-results">
+                {% for result in flight_results %}
+                <div class="result-container" data-id="{{ result.flight_id }}">
+                    <div class="result-main">
+                        <div class="result-info">
+                            <div class="result-header">
+                                <h4>{{ result.airline }}</h4>
+                                <p class="price">￥{{ result.price }}</p>
+                            </div>
+                            <div class="flight-details">
+                                <div class="route-info">
+                                    <p class="departure">{{ result.departure }}</p>
+                                    <div class="flight-line">
+                                        <span class="time">{{ result.departure_datetime }}</span>
+                                        <span class="arrow">→</span>
+                                        <span class="time">{{ result.arrival_datetime }}</span>
+                                    </div>
+                                    <p class="arrival">{{ result.arrival }}</p>
+                                </div>
+                                <p class="flight-number">航班号：{{ result.name }}</p>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('pay', product_type='航班', product_id=result.flight_id) }}" class="action-button book-button">
+                                <span>✈</span>预订
+                            </a>
+                            <form method="post" action="{{ url_for('add_to_favorites') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="product_type" value="航班">
+                                <input type="hidden" name="product_id" value="{{ result.flight_id }}">
+                                <button type="submit" class="action-button favorite-button">
+                                    <span>❤</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if hotel_results %}
+        <section class="results-section">
+            <h3>酒店信息</h3>
+            <div id="hotel-results">
+                {% for result in hotel_results %}
+                <div class="result-container" data-id="{{ result.hotel_id }}">
+                    <div class="result-info">
+                        <h4>{{ result.name }}</h4>
+                        <p><strong>地址：</strong>{{ result.description }}</p>
+                        <p class="price"><strong>￥{{ result.price_per_night }}/晚</strong></p>
+                    </div>
+                    <div class="details">
+                        <div class="action-buttons">
+                            <a href="{{ url_for('pay', product_type='酒店', product_id=result.hotel_id) }}" class="action-button book-button">
+                                <span>🏨</span>立即预订
+                            </a>
+                            <a href="{{ url_for('view_map') }}?type=hotel&id={{ result.hotel_id }}" class="action-button map-button">
+                                <span>🗺</span>查看地图
+                            </a>
+                            <a href="{{ url_for('view_comments', product_type='酒店', product_id=result.hotel_id) }}" class="action-button view-comments-button">
+                                <span>💬</span>查看评论
+                            </a>
+                            <form method="post" action="{{ url_for('add_to_favorites') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="product_type" value="酒店">
+                                <input type="hidden" name="product_id" value="{{ result.hotel_id }}">
+                                <button type="submit" class="action-button favorite-button">
+                                    <span>❤</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if attraction_results %}
+        <section class="results-section">
+            <h3>景点信息</h3>
+            <div id="attraction-results">
+                {% for result in attraction_results %}
+                <div class="result-container" data-id="{{ result.attraction_id }}">
+                    <div class="result-info">
+                        <h4>{{ result.name }}</h4>
+                        <p><strong>地址：</strong>{{ result.description }}</p>
+                        <p class="price"><strong>￥{{ result.ticket_price }}</strong></p>
+                    </div>
+                    <div class="details">
+                        <div class="action-buttons">
+                            <a href="{{ url_for('pay', product_type='景点', product_id=result.attraction_id) }}" class="action-button book-button">
+                                <span>🎫</span>立即预订
+                            </a>
+                            <a href="{{ url_for('view_map') }}?type=attraction&id={{ result.attraction_id }}" class="action-button map-button">
+                                <span>🗺</span>查看地图
+                            </a>
+                            <a href="{{ url_for('view_comments', product_type='景点', product_id=result.attraction_id) }}" class="action-button view-comments-button">
+                                <span>💬</span>查看评论
+                            </a>
+                            <form method="post" action="{{ url_for('add_to_favorites') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="product_type" value="景点">
+                                <input type="hidden" name="product_id" value="{{ result.attraction_id }}">
+                                <button type="submit" class="action-button favorite-button">
+                                    <span>❤</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if not flight_results and not hotel_results and not attraction_results %}
+        <div class="no-results">
+            <p>未找到符合条件的旅游产品</p>
+        </div>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

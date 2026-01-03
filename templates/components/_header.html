@@ -1,0 +1,75 @@
+<header class="main-header">
+    <div class="header-container">
+        <div class="header-left">
+            <a href="{{ url_for('index') }}" class="logo">
+                <div class="logo-symbol">✈</div>
+                <span class="logo-text">Traveler</span>
+            </a>
+            <nav class="main-nav">
+                <a href="{{ url_for('index') }}" class="nav-item {% if request.endpoint == 'index' %}active{% endif %}">
+                    <span class="nav-icon">🏠</span>
+                    <span>首页</span>
+                </a>
+                <a href="{{ url_for('hotels') }}" class="nav-item {% if request.endpoint == 'hotels' %}active{% endif %}">
+                    <span class="nav-icon">🏨</span>
+                    <span>酒店</span>
+                </a>
+                <a href="{{ url_for('flights') }}" class="nav-item {% if request.endpoint == 'flights' %}active{% endif %}">
+                    <span class="nav-icon">✈️</span>
+                    <span>机票</span>
+                </a>
+                <a href="{{ url_for('attractions') }}" class="nav-item {% if request.endpoint == 'attractions' %}active{% endif %}">
+                    <span class="nav-icon">🎡</span>
+                    <span>景点</span>
+                </a>
+                <a href="{{ url_for('view_map') }}" class="nav-item {% if request.endpoint == 'view_map' %}active{% endif %}">
+                    <span class="nav-icon">🗺️</span>
+                    <span>地图</span>
+                </a>
+            </nav>
+        </div>
+        
+        <div class="header-right">
+            {% if current_user.is_authenticated %}
+            <div class="user-menu">
+                <button class="user-trigger">
+                    <div class="header-avatar">{{ current_user.username[0] | upper }}</div>
+                    <span class="header-user__name">{{ current_user.username }}</span>
+                    <span class="dropdown-icon">▾</span>
+                </button>
+                <div class="dropdown-menu">
+                    <a href="{{ url_for('user_center') }}" class="menu-item">
+                        <span class="menu-icon">👤</span>
+                        <span>个人中心</span>
+                    </a>
+                    <a href="{{ url_for('user_orders') }}" class="menu-item">
+                        <span class="menu-icon">📋</span>
+                        <span>我的订单</span>
+                    </a>
+                    <a href="{{ url_for('favorites') }}" class="menu-item">
+                        <span class="menu-icon">❤️</span>
+                        <span>我的收藏</span>
+                    </a>
+                    <a href="{{ url_for('user_points') }}" class="menu-item">
+                        <span class="menu-icon">⭐</span>
+                        <span>我的积分</span>
+                    </a>
+                    <div class="menu-divider"></div>
+                    <a href="{{ url_for('settings') }}" class="menu-item">
+                        <span class="menu-icon">⚙️</span>
+                        <span>设置</span>
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="menu-item">
+                        <span class="menu-icon">🚪</span>
+                        <span>退出登录</span>
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="auth-buttons">
+                <a href="{{ url_for('login') }}" class="button button-text">登录</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</header> 

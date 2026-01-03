@@ -1,0 +1,21 @@
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.filter-label {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+}
+
+.filter-control {
+    min-width: 120px;
+} 

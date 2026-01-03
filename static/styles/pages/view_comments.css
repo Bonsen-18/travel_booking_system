@@ -1,0 +1,411 @@
+/* 评论容器 */
+.comments-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .comments-container {
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+}
+
+/* 评论头部 */
+.comments-header {
+    margin-bottom: 2rem;
+}
+
+/* 夜间模式适配 */
+[data-theme="dark"] .comments-header h2 {
+    color: var(--color-text-primary);
+}
+
+.comments-header h2 {
+    font-size: 24px;
+    margin-bottom: 1.5rem;
+    color: var(--color-text-primary);
+}
+
+/* 评分总览 */
+.rating-summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.overall-rating {
+    text-align: center;
+    padding-right: 2rem;
+    border-right: 1px solid var(--color-border);
+}
+
+.rating-score {
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.rating-stars {
+    display: flex;
+    gap: 4px;
+    margin: 0.5rem 0;
+}
+
+.star {
+    color: var(--color-gray);
+    font-size: 18px;
+}
+
+.star.filled {
+    color: var(--color-warning);
+}
+
+.total-reviews {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+/* 评分分布 */
+.rating-distribution {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.rating-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.star-level {
+    width: 40px;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+.progress-bar {
+    flex: 1;
+    height: 12px;
+    background: var(--color-background);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.progress {
+    height: 100%;
+    background: var(--color-primary);
+    transition: width 0.3s ease;
+}
+
+.percentage {
+    width: 40px;
+    text-align: right;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+/* 筛选区域 */
+.comments-filters {
+    margin: 2rem 0;
+    padding: 1rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.filter-tabs {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.filter-tab {
+    padding: 0.5rem 1rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.filter-tab.active {
+    background: var(--color-primary);
+    color: white;
+}
+
+.filter-tags {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.tag-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.sort-select {
+    margin-left: auto;
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+}
+
+/* 评论卡片 */
+.comment-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* 夜间模式评论卡片适配 */
+[data-theme="dark"] .comment-card {
+    background: var(--color-card-background);
+    color: var(--color-text-primary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.user-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.username {
+    font-weight: 500;
+}
+
+.comment-date {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+/* 夜间模式筛选区域适配 */
+[data-theme="dark"] .comments-filters {
+    background: var(--color-card-background);
+    color: var(--color-text-primary);
+}
+
+/* 夜间模式评分总览适配 */
+[data-theme="dark"] .rating-summary {
+    background: var(--color-card-background);
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .comment-date,
+[data-theme="dark"] .username {
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .merchant-reply {
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .filter-tab {
+    color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .filter-tab.active {
+    background: var(--color-primary);
+    color: white;
+}
+
+[data-theme="dark"] .sort-select {
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    border-color: var(--color-border);
+}
+
+/* 评论内容 */
+.comment-content {
+    margin: 1rem 0;
+}
+
+.comment-text {
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.comment-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.image-item img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.comment-video {
+    margin: 1rem 0;
+}
+
+.comment-video video {
+    width: 100%;
+    max-width: 480px;
+    border-radius: 8px;
+}
+
+/* 商家回复 */
+.merchant-reply {
+    margin: 1rem 0;
+    padding: 1rem;
+    background: var(--color-background);
+    border-radius: 8px;
+}
+
+.reply-label {
+    color: var(--color-primary);
+    font-weight: 500;
+}
+
+.reply-date {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+
+/* 评论底部 */
+.comment-footer {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.like-button,
+.reply-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.like-button.liked {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+/* 图片预览模态框 */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal img {
+    max-width: 90%;
+    max-height: 90vh;
+    border-radius: 8px;
+}
+
+.close-modal {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: white;
+    font-size: 32px;
+    cursor: pointer;
+}
+
+/* 分页 */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 2rem 0;
+}
+
+.page-link {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    color: var(--color-text-primary);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.page-link.active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .rating-summary {
+        grid-template-columns: 1fr;
+    }
+    
+    .overall-rating {
+        border-right: none;
+        border-bottom: 1px solid var(--color-border);
+        padding-bottom: 1rem;
+    }
+    
+    .filter-tags {
+        flex-wrap: wrap;
+    }
+    
+    .sort-select {
+        width: 100%;
+        margin-top: 1rem;
+    }
+    
+    .comment-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+}

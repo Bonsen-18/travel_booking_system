@@ -1,0 +1,14 @@
+.rating {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs, 4px);
+}
+
+.star {
+    color: var(--color-gray);
+    font-size: var(--font-size-lg, 18px);
+}
+
+.star.filled {
+    color: var(--color-warning, #ffc107);
+} 

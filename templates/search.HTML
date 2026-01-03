@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}搜索 - Traveler{% endblock %}
+
+{% block main_class %}search-page{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <!-- 左侧：热门目的地 -->
+    <div class="popular-destinations">
+        <h3>热门目的地</h3>
+        <div class="destination-grid">
+            <div class="destination-card">
+                <img src="{{ url_for('static', filename='images/beijing.jpg') }}" alt="北京">
+                <div class="destination-info">
+                    <h4>北京</h4>
+                    <p>故宫、长城、天坛</p>
+                    <span class="price">¥2000起</span>
+                </div>
+            </div>
+            
+            <div class="destination-card">
+                <img src="{{ url_for('static', filename='images/shanghai.jpg') }}" alt="上海">
+                <div class="destination-info">
+                    <h4>上海</h4>
+                    <p>外滩、迪士尼、东方明珠</p>
+                    <span class="price">¥1800起</span>
+                </div>
+            </div>
+            
+            <div class="destination-card">
+                <img src="{{ url_for('static', filename='images/hangzhou.jpg') }}" alt="杭州">
+                <div class="destination-info">
+                    <h4>杭州</h4>
+                    <p>西湖、灵隐寺、宋城</p>
+                    <span class="price">¥1500起</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧：搜索结果 -->
+    <div class="search-results">
+        <div class="search-filters">
+            <h3>筛选条件</h3>
+            <form class="filter-form">
+                <div class="filter-group">
+                    <label>价格范围</label>
+                    <input type="range" min="0" max="10000" step="100" class="price-range">
+                    <div class="price-inputs">
+                        <input type="number" class="min-price" placeholder="最低价">
+                        <span>-</span>
+                        <input type="number" class="max-price" placeholder="最高价">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>评分</label>
+                    <div class="rating-filters">
+                        <label class="rating-option">
+                            <input type="checkbox" value="5">
+                            <span>5星</span>
+                        </label>
+                        <label class="rating-option">
+                            <input type="checkbox" value="4">
+                            <span>4星</span>
+                        </label>
+                        <label class="rating-option">
+                            <input type="checkbox" value="3">
+                            <span>3星</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="button button-primary">应用筛选</button>
+            </form>
+        </div>
+
+        <div class="results-list">
+            {% for result in search_results %}
+            <div class="result-card">
+                <div class="result-image">
+                    <img src="{{ result.image_url }}" alt="{{ result.name }}">
+                </div>
+                <div class="result-content">
+                    <h4>{{ result.name }}</h4>
+                    <p>{{ result.description }}</p>
+                    <div class="result-meta">
+                        <span class="price">￥{{ result.price }}</span>
+                        <span class="rating">{{ result.rating }}分</span>
+                    </div>
+                    <a href="{{ result.detail_url }}" class="button button-outline">查看详情</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 旅行贴士 -->
+    <div class="travel-tips">
+        <div class="tip-card">
+            <span class="tip-icon">💡</span>
+            <h4>灵活日期</h4>
+            <p>选择灵活的出行日期可能会找到更优惠的价格</p>
+        </div>
+        
+        <div class="tip-card">
+            <span class="tip-icon">🎯</span>
+            <h4>提前预订</h4>
+            <p>提前30天预订通常可以获得更好的折扣</p>
+        </div>
+        
+        <div class="tip-card">
+            <span class="tip-icon">📅</span>
+            <h4>避开旺季</h4>
+            <p>选择淡季出行可以节省大量费用</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 价格范围滑块
+    const priceRange = document.querySelector('.price-range');
+    const minPrice = document.querySelector('.min-price');
+    const maxPrice = document.querySelector('.max-price');
+
+    priceRange.addEventListener('input', function() {
+        const value = this.value;
+        maxPrice.value = value;
+    });
+
+    // 筛选表单提交
+    document.querySelector('.filter-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        // 处理筛选逻辑
+    });
+</script>
+{% endblock %}
