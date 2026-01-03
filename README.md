@@ -280,7 +280,7 @@ SECRET_KEY='your-secret-key-here'
 如有问题或建议，请通过以下方式联系：
 
 - 提交 Issue
-- 发送邮件
+- 发送邮件1598379085@qq.com
 
 ---
 
